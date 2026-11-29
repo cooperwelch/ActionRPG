@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &48631613237709735
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2833667840391129833}
+  m_Layer: 0
+  m_Name: CyclopsEyeSpawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2833667840391129833
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 48631613237709735}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.82, y: -2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6028904583587356114}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &92103827307318172
 GameObject:
   m_ObjectHideFlags: 0
@@ -14676,6 +14707,37 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!1 &3602278995008896323
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3338988772595181566}
+  m_Layer: 0
+  m_Name: WalkStepFootA
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3338988772595181566
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3602278995008896323}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.6, y: -1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6028904583587356114}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4801455056632344699
 GameObject:
   m_ObjectHideFlags: 0
@@ -19506,6 +19568,37 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!1 &5494990448821644637
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1090589305428932988}
+  m_Layer: 0
+  m_Name: WalkStepFootB
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1090589305428932988
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5494990448821644637}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.4, y: -1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6028904583587356114}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6029680597279315278
 GameObject:
   m_ObjectHideFlags: 0
@@ -19550,6 +19643,9 @@ Transform:
   - {fileID: 5003828901816552900}
   - {fileID: 9174065978793506828}
   - {fileID: 7778507854778907828}
+  - {fileID: 2833667840391129833}
+  - {fileID: 3338988772595181566}
+  - {fileID: 1090589305428932988}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &555483961484398693
@@ -19592,7 +19688,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 10
+  m_SortingOrder: 9
   m_Sprite: {fileID: 21300000, guid: 6e30c78ae9097d6418f25492a07337cd, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -19640,6 +19736,8 @@ MonoBehaviour:
   autoAttackTypes: 0000000001000000
   boulder: {fileID: 5556870647717838142, guid: 56559c00dcac41f49ac6f82b6c3bfecc, type: 3}
   boulderSpawn: {fileID: 8546845768011234121}
+  cyclopsEyePrefab: {fileID: 5294644487985390186, guid: 537e66d92874f497aa84337ac349502e, type: 3}
+  cyclopsEyeSpawn: {fileID: 2833667840391129833}
   subzoneHUD: {fileID: 0}
   audioManager: {fileID: 0}
   playerTransform: {fileID: 0}
@@ -19647,8 +19745,25 @@ MonoBehaviour:
   sandWave: {fileID: 5204612805808159933}
   swipeAttackPoint: {fileID: 5170237723780854345}
   damageFlash: {fileID: 5384957030668516710}
+  walkSpeed: 4
   swipeLungeDistance: 1.6
   swipeLungeDuration: 0.4
+  chargeSpeed: 6
+  chargeOvershootDistance: 5
+  fightWallColliders: []
+  walkStepPauseDuration: 0.2
+  walkStepShakeDuration: 0.3
+  walkStepShakeAmplitude: 0.7
+  swipeIdleDuration: 1
+  smashIdleDuration: 2
+  chargeIdleDuration: 1
+  elevatedPlayerHeightOffset: 1
+  aimedBoulderFlightTime: 0.85
+  aimedBoulderMaxSpeed: 18
+  walkStepSmashFxPrefab: {fileID: 7592882004891822207, guid: 6357deeb1dc9f8d408f14763b215cfdc, type: 3}
+  walkStepFootPoints:
+  - {fileID: 3338988772595181566}
+  - {fileID: 1090589305428932988}
 --- !u!70 &898497241590018784
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

@@ -61,6 +61,11 @@ public class CyclopsBossFight : MonoBehaviour
         {
             collider.enabled = true;
         }
+
+        if (cyclops != null)
+        {
+            cyclops.SetFightWallColliders(colliders);
+        }
     }
 
     // Update is called once per frame
@@ -127,6 +132,7 @@ public class CyclopsBossFight : MonoBehaviour
         yield return new WaitForSeconds(1.0f);
         subzoneHUD.FillBossHealthMeter();
         yield return new WaitForSeconds(2.2f);
+        EnableColliders();
         playerNeedsUnfreeze = true;
         stateMachine.Run();
     }
