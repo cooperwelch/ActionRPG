@@ -94,8 +94,16 @@ public class GameManager : MonoBehaviour
     public void ContinueFromGameOver()
     {
         Time.timeScale = 1f;
-        PlayerStats.ResetHealthForContinue();
-        SceneManager.LoadScene(_continueLevelName);
+
+        string sceneToLoad = CheckpointSystem.RestoreAndGetContinueScene();
+        if (string.IsNullOrEmpty(sceneToLoad))
+        {
+            // No checkpoint yet: keep prior behavior (full heal + reload death scene).
+            PlayerStats.ResetHealthForContinue();
+            sceneToLoad = _continueLevelName;
+        }
+
+        SceneManager.LoadScene(sceneToLoad);
         SceneManager.sceneLoaded += DisableGameOverScreen; // subscribe a delegate function to disable the game over screen after the scene load is finished
     }
 

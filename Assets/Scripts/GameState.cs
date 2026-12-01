@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // All data that carries between scenes for one playthrough.
-// PlayerStats and OverworldSubzoneContainer are the public API over this data; game code
-// should keep using those rather than touching GameState directly.
+// PlayerStats, OverworldSubzoneContainer, and CheckpointSystem are the public API over this
+// data; game code should keep using those rather than touching GameState directly.
 //
 // The current state is created automatically on first use, so any scene can be played
 // directly without an init step. Call NewGame() to wipe it (e.g. starting a new run).
@@ -13,6 +13,7 @@ public class GameState
 {
     public PlayerState player = new PlayerState();
     public WorldState world = new WorldState();
+    public CheckpointState checkpoint = new CheckpointState();
 
     private static GameState current;
 
@@ -81,6 +82,56 @@ public class PlayerState
 
         return slots;
     }
+
+    public PlayerState Clone()
+    {
+        PlayerState copy = new PlayerState
+        {
+            attack = attack,
+            defense = defense,
+            defenseCapacity = defenseCapacity,
+            health = health,
+            healthCapacity = healthCapacity,
+            meleeWeapon = meleeWeapon,
+            meleeWeapons = meleeWeapons != null ? new List<string>(meleeWeapons) : new List<string>(),
+            secondaryWeapon = secondaryWeapon,
+            secondaryWeapons = secondaryWeapons != null ? new List<string>(secondaryWeapons) : new List<string>(),
+            secondaryWeaponAmmo = CloneAmmo(secondaryWeaponAmmo),
+            ore = ore,
+            denarius = denarius,
+            hasCraftingHammer = hasCraftingHammer,
+            craftingHammerLevel = craftingHammerLevel,
+            isCyclopsDefeated = isCyclopsDefeated,
+            inventoryCapacity = inventoryCapacity,
+            inventory = inventory != null ? new List<ItemDefinition>(inventory) : CreateEmptyInventory(inventoryCapacity),
+            powerupDestroy = powerupDestroy != null ? new List<string>(powerupDestroy) : new List<string>(),
+            openedTreasureChests = openedTreasureChests != null ? new List<string>(openedTreasureChests) : new List<string>(),
+            overworldDestroyList = overworldDestroyList != null ? new List<string>(overworldDestroyList) : new List<string>(),
+        };
+
+        return copy;
+    }
+
+    private static List<AmmoEntry> CloneAmmo(List<AmmoEntry> source)
+    {
+        List<AmmoEntry> copy = new List<AmmoEntry>();
+        if (source == null)
+        {
+            return copy;
+        }
+
+        foreach (AmmoEntry entry in source)
+        {
+            if (entry == null)
+            {
+                continue;
+            }
+
+            copy.Add(new AmmoEntry(entry.weaponName, entry.ammo));
+        }
+
+        return copy;
+    }
 }
 
 // Dictionaries aren't serializable by Unity, so ammo is stored as a list of pairs.
@@ -114,4 +165,32 @@ public class WorldState
     public bool useSubzoneLevelStartPosition = false;
 
     public bool hasShownWreckedShipIntro = false;
+
+    public WorldState Clone()
+    {
+        return new WorldState
+        {
+            lastEncounterPosition = lastEncounterPosition,
+            lastEncounterDirection = lastEncounterDirection,
+            lastEncounterSubzoneName = lastEncounterSubzoneName,
+            subzoneLevelStartPosition = subzoneLevelStartPosition,
+            subzoneLevelStartDirection = subzoneLevelStartDirection,
+            useSubzoneLevelStartPosition = useSubzoneLevelStartPosition,
+            hasShownWreckedShipIntro = hasShownWreckedShipIntro,
+        };
+    }
+}
+
+// Respawn metadata for the active checkpoint. Snapshots live here (not inside WorldState)
+// so restoring the world copy cannot wipe the checkpoint record itself.
+[Serializable]
+public class CheckpointState
+{
+    public bool hasCheckpoint = false;
+    public string activeCheckpointId = "";
+    public string sceneName = "";
+    public Vector2 position = Vector2.zero;
+    public OverworldSubzoneContainer.PlayerDirection facing = OverworldSubzoneContainer.PlayerDirection.Right;
+    public PlayerState playerSnapshot;
+    public WorldState worldSnapshot;
 }
