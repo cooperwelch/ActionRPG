@@ -377,6 +377,18 @@ public class CharacterController2D : MonoBehaviour
 		}
 	}
 
+	public bool FacingRight => m_FacingRight;
+
+	public void SetFacingRight(bool facingRight)
+	{
+		if (m_FacingRight == facingRight)
+		{
+			return;
+		}
+
+		Flip();
+	}
+
 	public void Flip()
 	{
 		// Switch the way the player is labelled as facing.

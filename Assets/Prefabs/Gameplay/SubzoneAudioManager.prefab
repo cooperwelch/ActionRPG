@@ -56,6 +56,7 @@ MonoBehaviour:
   arcadeJump: {fileID: 8300000, guid: ca74666e333e59f4e8fe6df2b496d076, type: 3}
   attackHit: {fileID: 8300000, guid: b498133e34e5ee6448a99413b0061712, type: 3}
   explosion: {fileID: 8300000, guid: 7631f2eb0586ba543917586b3c860146, type: 3}
+  checkpoint: {fileID: 8300000, guid: ed02924bf3ebe4d17b2b7996950e733c, type: 3}
 --- !u!82 &8023768132352030834
 AudioSource:
   m_ObjectHideFlags: 0

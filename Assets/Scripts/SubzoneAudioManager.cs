@@ -14,6 +14,7 @@ public class SubzoneAudioManager : MonoBehaviour
     public AudioClip arcadeJump;
     public AudioClip attackHit;
     public AudioClip explosion;
+    public AudioClip checkpoint;
 
     public void StopMusic()
     {
@@ -59,6 +60,17 @@ public class SubzoneAudioManager : MonoBehaviour
     public void PlayGameOver()
     {
         source.clip = gameOver;
+        source.Play();
+    }
+
+    public void PlayCheckpoint()
+    {
+        if (checkpoint == null)
+        {
+            return;
+        }
+
+        source.clip = checkpoint;
         source.Play();
     }
 

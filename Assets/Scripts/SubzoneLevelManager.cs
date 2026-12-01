@@ -20,6 +20,20 @@ public class SubzoneLevelManager : MonoBehaviour
 
     private void Start()
     {
+        // Checkpoint respawn wins over entrance start position and auto-walk.
+        if (CheckpointSystem.TryConsumePendingRespawn(
+            out Vector2 respawnPosition,
+            out OverworldSubzoneContainer.PlayerDirection respawnFacing))
+        {
+            // Discard any pending entrance placement from a prior door/exit.
+            OverworldSubzoneContainer.UseSubzoneLevelStartPosition = false;
+
+            rigidBody = Player.GetComponent<Rigidbody2D>();
+            rigidBody.transform.position = respawnPosition;
+            movement.SetDirection(respawnFacing);
+            return;
+        }
+
         if (OverworldSubzoneContainer.UseSubzoneLevelStartPosition)
         {
             OverworldSubzoneContainer.UseSubzoneLevelStartPosition = false;

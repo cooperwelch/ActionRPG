@@ -290,6 +290,11 @@ public class PlayerMovement : MonoBehaviour
         yield return null;
     }
 
+	public OverworldSubzoneContainer.PlayerDirection FacingDirection =>
+		controller != null && controller.FacingRight
+			? OverworldSubzoneContainer.PlayerDirection.Right
+			: OverworldSubzoneContainer.PlayerDirection.Left;
+
 	public void SetDirection(OverworldSubzoneContainer.PlayerDirection direction)
 	{
         switch (direction)
@@ -299,9 +304,10 @@ public class PlayerMovement : MonoBehaviour
             case OverworldSubzoneContainer.PlayerDirection.Down:
                 break;
             case OverworldSubzoneContainer.PlayerDirection.Left:
-				controller.Flip();
+				controller.SetFacingRight(false);
                 break;
             case OverworldSubzoneContainer.PlayerDirection.Right:
+				controller.SetFacingRight(true);
                 break;
         }
     }

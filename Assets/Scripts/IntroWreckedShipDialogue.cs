@@ -67,6 +67,9 @@ public class IntroWreckedShipDialogue : MonoBehaviour
     {
         animator.SetBool("IsStandingUp", true);
         movement.AllowMovement();
+
+        // Invisible scripted checkpoint: resume here after death without replaying the intro.
+        CheckpointSystem.ActivateAtPlayer("intro-wrecked-ship-wakeup", movement);
     }
 
     // used for targeting the virtual camera
