@@ -36,6 +36,8 @@ public class IntroWreckedShipDialogue : MonoBehaviour
         {
             OverworldSubzoneContainer.HasShownWreckedShipIntro = true;
             movement.Stop();
+            // Mirror death freeze: Stop() alone leaves noFriction slide on the beach.
+            movement.controller.FreezeForIntro();
             animator.SetBool("IsCollapsed", true);
             StartCoroutine(StartSequence());
         }
@@ -66,6 +68,7 @@ public class IntroWreckedShipDialogue : MonoBehaviour
     public void StandUp()
     {
         animator.SetBool("IsStandingUp", true);
+        movement.controller.UnfreezeFromIntro();
         movement.AllowMovement();
 
         // Invisible scripted checkpoint: resume here after death without replaying the intro.

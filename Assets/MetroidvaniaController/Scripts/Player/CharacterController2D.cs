@@ -49,7 +49,8 @@ public class CharacterController2D : MonoBehaviour
 	private float slopeSideAngle;
 	private float horizMovement;
 	private PlayerMovement playerMovement;
-	private bool frozenForDeath;
+	// Shared by death land and intro wake-up: Stop() alone leaves noFriction slide.
+	private bool frozenHorizontally;
 
 	[Header("Events")]
 	[Space]
@@ -213,8 +214,8 @@ public class CharacterController2D : MonoBehaviour
             Debug.DrawRay(hit.point, slopeNormalPerpendicular, Color.blue);
 
 			// Max friction while idle on slopes would cancel knockback if applied during hit stun.
-			// Death freeze must stick on flat ground too (otherwise leftover knockback slides).
-			if (frozenForDeath)
+			// Horizontal freeze must stick on flat ground too (otherwise leftover velocity slides).
+			if (frozenHorizontally)
 			{
 				capsuleCollider.sharedMaterial = maxFriction;
 			}
@@ -241,10 +242,34 @@ public class CharacterController2D : MonoBehaviour
 	/// <summary>Pin horizontal motion on death land so knockback residual cannot slide.</summary>
 	public void FreezeForDeath()
 	{
-		frozenForDeath = true;
+		FreezeHorizontally();
+	}
+
+	/// <summary>Pin horizontal motion during intro wake-up so Stop() does not leave a frictionless slide.</summary>
+	public void FreezeForIntro()
+	{
+		FreezeHorizontally();
+	}
+
+	/// <summary>Restore normal horizontal motion after intro wake-up.</summary>
+	public void UnfreezeFromIntro()
+	{
+		UnfreezeHorizontally();
+	}
+
+	private void FreezeHorizontally()
+	{
+		frozenHorizontally = true;
 		capsuleCollider.sharedMaterial = maxFriction;
 		m_Rigidbody2D.velocity = Vector2.zero;
 		m_Rigidbody2D.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
+	}
+
+	private void UnfreezeHorizontally()
+	{
+		frozenHorizontally = false;
+		m_Rigidbody2D.constraints = RigidbodyConstraints2D.FreezeRotation;
+		// Friction material returns to slope/idle logic on the next SlopeCheck.
 	}
 
     public void Move(float move, bool jump, bool dash, bool jumpHeld = false, bool forceFullJump = false)
