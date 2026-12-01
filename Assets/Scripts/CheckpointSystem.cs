@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,15 +12,36 @@ public static class CheckpointSystem
     // One-shot flag: set by RestoreAndGetContinueScene, consumed by SubzoneLevelManager.
     private static bool pendingRespawn;
 
+    // After a checkpoint respawn, ignore OnTriggerEnter for this id until the player
+    // leaves that trigger (or another Activate runs). Prevents re-save on spawn overlap.
+    private static string suppressTriggerCheckpointId;
+
     public static bool HasCheckpoint => C.hasCheckpoint;
 
     public static string ActiveCheckpointId => C.hasCheckpoint ? C.activeCheckpointId : null;
+
+    // Fired after a successful Activate (braziers and scripted saves).
+    public static event Action CheckpointActivated;
 
     public static bool PendingRespawn => pendingRespawn;
 
     public static Vector2 RespawnPosition => C.position;
 
     public static OverworldSubzoneContainer.PlayerDirection RespawnFacing => C.facing;
+
+    public static bool ShouldSuppressTrigger(string checkpointId)
+    {
+        return !string.IsNullOrEmpty(suppressTriggerCheckpointId)
+            && suppressTriggerCheckpointId == checkpointId;
+    }
+
+    public static void ClearSuppressTrigger(string checkpointId)
+    {
+        if (ShouldSuppressTrigger(checkpointId))
+        {
+            suppressTriggerCheckpointId = null;
+        }
+    }
 
     public static void Activate(
         string checkpointId,
@@ -40,6 +62,8 @@ public static class CheckpointSystem
         C.facing = facing;
         C.playerSnapshot = GameState.Current.player.Clone();
         C.worldSnapshot = GameState.Current.world.Clone();
+        suppressTriggerCheckpointId = null;
+        CheckpointActivated?.Invoke();
     }
 
     public static void ActivateAtPlayer(string checkpointId, PlayerMovement player)
@@ -87,6 +111,7 @@ public static class CheckpointSystem
         pendingRespawn = false;
         position = C.position;
         facing = C.facing;
+        suppressTriggerCheckpointId = C.activeCheckpointId;
         return true;
     }
 }

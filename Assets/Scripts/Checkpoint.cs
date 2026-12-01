@@ -45,6 +45,16 @@ public class Checkpoint : MonoBehaviour
             return;
         }
 
+        // Respawn placed the player inside this active checkpoint's trigger: keep the
+        // restored snapshot and skip toast / activating anim / SFX until they leave.
+        if (CheckpointSystem.ShouldSuppressTrigger(uniqueId))
+        {
+            return;
+        }
+
+        bool alreadyActive = CheckpointSystem.HasCheckpoint
+            && CheckpointSystem.ActiveCheckpointId == uniqueId;
+
         Vector2 spawnPosition = spawnMarker != null
             ? (Vector2)spawnMarker.position
             : (Vector2)transform.position;
@@ -57,8 +67,25 @@ public class Checkpoint : MonoBehaviour
 
         DeactivateOtherCheckpointsInScene();
 
-        // Always replay activating anim + SFX, including re-entry of the active checkpoint.
+        // Re-walking an already-active checkpoint still saves, but does not replay
+        // the lighting anim / SFX.
+        if (alreadyActive)
+        {
+            SetActiveVisualImmediate();
+            return;
+        }
+
         StartCoroutine(PlayActivationSequence());
+    }
+
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        if (!collision.CompareTag("Player"))
+        {
+            return;
+        }
+
+        CheckpointSystem.ClearSuppressTrigger(uniqueId);
     }
 
     public void SetInactiveVisual()
