@@ -45,9 +45,6 @@ public class Checkpoint : MonoBehaviour
             return;
         }
 
-        bool alreadyActive = CheckpointSystem.HasCheckpoint
-            && CheckpointSystem.ActiveCheckpointId == uniqueId;
-
         Vector2 spawnPosition = spawnMarker != null
             ? (Vector2)spawnMarker.position
             : (Vector2)transform.position;
@@ -60,16 +57,7 @@ public class Checkpoint : MonoBehaviour
 
         DeactivateOtherCheckpointsInScene();
 
-        if (alreadyActive)
-        {
-            // Refresh snapshot only; leave Active animation playing.
-            if (!isActiveVisual)
-            {
-                SetActiveVisualImmediate();
-            }
-            return;
-        }
-
+        // Always replay activating anim + SFX, including re-entry of the active checkpoint.
         StartCoroutine(PlayActivationSequence());
     }
 
