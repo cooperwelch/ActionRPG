@@ -1,3 +1,4 @@
+using PixelCrushers.DialogueSystem;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider2D))]
@@ -24,6 +25,24 @@ public class CyclopsEyePickup : MonoBehaviour
 
         collected = true;
         // Key-item functionality will be wired later.
+        RunPickupDialogueIfPresent(other.transform);
         Destroy(gameObject);
+    }
+
+    private void RunPickupDialogueIfPresent(Transform player)
+    {
+        DialogueSystemTrigger dialogueTrigger = GetComponent<DialogueSystemTrigger>();
+        if (dialogueTrigger == null)
+        {
+            dialogueTrigger = GetComponentInParent<DialogueSystemTrigger>();
+        }
+
+        if (dialogueTrigger == null)
+        {
+            return;
+        }
+
+        dialogueTrigger.conversationConversant = dialogueTrigger.transform;
+        dialogueTrigger.OnUse(player);
     }
 }

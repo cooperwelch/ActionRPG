@@ -1,8 +1,6 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class SubzoneEntrance : MonoBehaviour
 {
@@ -15,6 +13,7 @@ public class SubzoneEntrance : MonoBehaviour
     public OverworldSubzoneContainer.PlayerDirection subzoneLevelStartDirectionOverride = OverworldSubzoneContainer.PlayerDirection.Left;
 
     [SerializeField] private Fader fader;
+    [SerializeField] private OverworldZoomTransition zoomTransition;
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
@@ -45,9 +44,19 @@ public class SubzoneEntrance : MonoBehaviour
         }
     }
 
-    // contains effect for fading to black and call to load the next scene
+    // Fade to black and zoom in run in parallel, then load the next scene.
     private IEnumerator DoSceneExit()
     {
+        if (zoomTransition == null)
+        {
+            zoomTransition = FindAnyObjectByType<OverworldZoomTransition>();
+        }
+
+        if (zoomTransition != null)
+        {
+            StartCoroutine(zoomTransition.ZoomIn());
+        }
+
         yield return StartCoroutine(fader.DoSteppedFadeIn());
 
         SceneManager.LoadScene(subzone);

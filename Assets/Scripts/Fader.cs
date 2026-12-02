@@ -5,6 +5,15 @@ using UnityEngine.UI;
 
 public class Fader : MonoBehaviour
 {
+    public const float SteppedFadeAlphaStep = 0.2f;
+    public const float SteppedFadeStepDelay = 0.08f;
+
+    /// <summary>
+    /// Total time for a full 0↔1 stepped fade using the default step values.
+    /// </summary>
+    public static float SteppedFadeDuration =>
+        (1f / SteppedFadeAlphaStep) * SteppedFadeStepDelay;
+
     private Image image;
     public bool doSteppedFade = true;
 
@@ -61,32 +70,32 @@ public class Fader : MonoBehaviour
         yield return null;
     }
 
-    public void SteppedFadeOut(float step = 0.2f)
+    public void SteppedFadeOut(float step = SteppedFadeAlphaStep)
     {
         StartCoroutine(DoSteppedFadeOut(step));
     }
 
-    public void SteppedFadeIn(float step = 0.2f)
+    public void SteppedFadeIn(float step = SteppedFadeAlphaStep)
     {
         StartCoroutine(DoSteppedFadeIn(step));
     }
 
-    public IEnumerator DoSteppedFadeOut(float step = 0.2f)
+    public IEnumerator DoSteppedFadeOut(float step = SteppedFadeAlphaStep)
     {
         while (image.color.a > 0)
         {
             image.color = new Color(image.color.r, image.color.g, image.color.b, image.color.a - step);
-            yield return new WaitForSeconds(0.08f);
+            yield return new WaitForSeconds(SteppedFadeStepDelay);
         }
         yield return null;
     }
 
-    public IEnumerator DoSteppedFadeIn(float step = 0.2f)
+    public IEnumerator DoSteppedFadeIn(float step = SteppedFadeAlphaStep)
     {
         while (image.color.a < 1f)
         {
             image.color = new Color(image.color.r, image.color.g, image.color.b, image.color.a + step);
-            yield return new WaitForSeconds(0.08f);
+            yield return new WaitForSeconds(SteppedFadeStepDelay);
         }
         yield return null;
     }
