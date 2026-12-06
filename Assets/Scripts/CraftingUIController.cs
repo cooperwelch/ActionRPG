@@ -16,14 +16,11 @@ public class CraftingUIController : MonoBehaviour
     [SerializeField] private CraftingUIRecipeRow recipeRowPrefab;
     [SerializeField] private CraftingUIDoneButton doneButton;
     [SerializeField] private Image menuCursor;
-    [SerializeField] private GameObject messagePanel;
-    [SerializeField] private TMP_Text messageText;
     [SerializeField] private float cursorOffsetFromOptionLeft = 6f;
 
     private readonly List<CraftingUIRecipeRow> recipeRows = new List<CraftingUIRecipeRow>();
     private readonly List<CraftingRecipe> activeRecipes = new List<CraftingRecipe>();
     private int selectedIndex;
-    private bool messageOpen;
     private Vector2 cursorSize = new Vector2(8f, 8f);
     private float axisInputDelayDuration = 0.25f;
     private bool acceptingAxisInputUp = true;
@@ -44,7 +41,11 @@ public class CraftingUIController : MonoBehaviour
     public void Open()
     {
         selectedIndex = 0;
-        CloseMessageImmediate();
+        if (SharedDialogUI.Instance != null)
+        {
+            SharedDialogUI.Instance.Close();
+        }
+
         // Ignore held Up from opening the bench until the axis is released.
         acceptingAxisInputUp = false;
         acceptingAxisInputDown = false;
@@ -64,7 +65,11 @@ public class CraftingUIController : MonoBehaviour
 
     public void Close()
     {
-        CloseMessageImmediate();
+        if (SharedDialogUI.Instance != null)
+        {
+            SharedDialogUI.Instance.Close();
+        }
+
         panelRoot.SetActive(false);
         GameplayUI.IsCraftingOpen = false;
         GameplayUI.NotifyClosed();
@@ -73,7 +78,6 @@ public class CraftingUIController : MonoBehaviour
 
     private void CloseImmediate()
     {
-        CloseMessageImmediate();
         if (panelRoot != null)
         {
             panelRoot.SetActive(false);
@@ -84,11 +88,24 @@ public class CraftingUIController : MonoBehaviour
 
     private void Update()
     {
-        if (!IsOpen) return;
-
-        if (messageOpen)
+        if (!IsOpen)
         {
-            HandleMessageDialog();
+            return;
+        }
+
+        if (SharedDialogUI.IsOpen)
+        {
+            if (menuCursor != null)
+            {
+                menuCursor.enabled = false;
+            }
+
+            return;
+        }
+
+        // SharedDialogUI closes on the same ConfirmPressed frame; ignore it so we don't reopen.
+        if (Time.frameCount <= GameplayUI.LastClosedFrame)
+        {
             return;
         }
 
@@ -186,43 +203,23 @@ public class CraftingUIController : MonoBehaviour
         }
     }
 
-    private void HandleMessageDialog()
-    {
-        if (GameplayUI.ConfirmPressed())
-        {
-            CloseMessage();
-        }
-    }
-
     private void ShowMessage(string message)
     {
-        messageOpen = true;
-        if (messageText != null)
+        SharedDialogUI dialog = SharedDialogUI.Instance;
+        if (dialog == null)
         {
-            messageText.text = message;
+            return;
         }
 
-        if (messagePanel != null)
+        if (menuCursor != null)
         {
-            messagePanel.SetActive(true);
+            menuCursor.enabled = false;
         }
 
-        PositionCursor();
-    }
-
-    private void CloseMessage()
-    {
-        CloseMessageImmediate();
-        RefreshSelection();
-    }
-
-    private void CloseMessageImmediate()
-    {
-        messageOpen = false;
-        if (messagePanel != null)
+        dialog.ShowMessage(message, () =>
         {
-            messagePanel.SetActive(false);
-        }
+            RefreshSelection();
+        }, managePlayerFreeze: false);
     }
 
     private void RefreshSelection()
@@ -247,8 +244,8 @@ public class CraftingUIController : MonoBehaviour
             return;
         }
 
-        menuCursor.enabled = !messageOpen;
-        if (messageOpen)
+        menuCursor.enabled = !SharedDialogUI.IsOpen;
+        if (SharedDialogUI.IsOpen)
         {
             return;
         }

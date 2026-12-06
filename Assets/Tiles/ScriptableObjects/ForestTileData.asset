@@ -13,16 +13,14 @@ MonoBehaviour:
   m_Name: ForestTileData
   m_EditorClassIdentifier: 
   tiles:
-  - {fileID: 11400000, guid: ab39ebfdb96e5477ebaab21cd73d139f, type: 2}
-  - {fileID: 11400000, guid: 7fc950b37af83423295fd459bf966457, type: 2}
-  - {fileID: 11400000, guid: 1872e55dd93b64929a410f38d3c98b56, type: 2}
-  - {fileID: 11400000, guid: 399319d4581634208a877460810befe8, type: 2}
-  - {fileID: 11400000, guid: 30b379e57d3b24d319f4850f7383ed0a, type: 2}
-  - {fileID: 11400000, guid: 104620c58b0974ec685204648fc8dbbb, type: 2}
-  - {fileID: 11400000, guid: e7d1d52a897c54c308dc32780b29fc15, type: 2}
-  - {fileID: 11400000, guid: a7a4e89cd1e7042ec95c6341a1b60eb1, type: 2}
-  - {fileID: 11400000, guid: 9bdc9bced54e14cf8a6a3e8abfa72b57, type: 2}
-  - {fileID: 11400000, guid: 5988c0113dea241a9a1e3d84139c3982, type: 2}
-  - {fileID: 11400000, guid: c701c2ece6ad14111bb8c73121938781, type: 2}
-  - {fileID: 11400000, guid: 1c631811101614d60b956ab1a09d1e8e, type: 2}
-  shaded: 1
+  - {fileID: 11400000, guid: cdf6ccb3446f0c14e8d96815a6013f7b, type: 2}
+  - {fileID: 11400000, guid: 47a02e7fa6ebf9d419a956592f5051f1, type: 2}
+  - {fileID: 11400000, guid: f4724b9dd76215949ba15c69795fad51, type: 2}
+  - {fileID: 11400000, guid: bcc543a528d957148b1b128e192407b4, type: 2}
+  - {fileID: 11400000, guid: 99194f4172634394cb74fbde57bf091e, type: 2}
+  - {fileID: 11400000, guid: de573ed10c4260344a40db2a54723755, type: 2}
+  - {fileID: 11400000, guid: 27f5021c6303d0a48bc4e8dddc5c414d, type: 2}
+  - {fileID: 11400000, guid: d0dc48d1e89269d44973f14f64063388, type: 2}
+  - {fileID: 11400000, guid: 9bb4fdfcb1ec755428f73e1efa17c65b, type: 2}
+  - {fileID: 11400000, guid: 6ce5879bb796e7a4ea73db54eb934d8f, type: 2}
+  inForest: 1

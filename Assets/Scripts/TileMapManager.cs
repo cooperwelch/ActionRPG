@@ -5,7 +5,7 @@ using UnityEngine.Tilemaps;
 
 public struct TileBehavior
 {
-    public bool IsShaded;
+    public bool InForest;
 }
 
 public class TileMapManager : MonoBehaviour
@@ -37,11 +37,11 @@ public class TileMapManager : MonoBehaviour
         Vector3Int gridPosition = tileMap.WorldToCell(worldPosition);
         TileBase tile = tileMap.GetTile(gridPosition);
 
-        if (tile == null) return new TileBehavior { IsShaded = false };
+        if (tile == null) return new TileBehavior { InForest = false };
 
-        if (!tileBaseDataMap.ContainsKey(tile)) return new TileBehavior { IsShaded = false };
+        if (!tileBaseDataMap.ContainsKey(tile)) return new TileBehavior { InForest = false };
         TileData tileData = tileBaseDataMap[tile];
 
-        return new TileBehavior { IsShaded = tileData.shaded };
+        return new TileBehavior { InForest = tileData.inForest };
     }
 }

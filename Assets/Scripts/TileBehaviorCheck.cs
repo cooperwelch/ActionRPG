@@ -1,26 +1,33 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class TileBehaviorCheck : MonoBehaviour
 {
+    private static readonly int InForestHash = Animator.StringToHash("inForest");
+
     public TileMapManager tileMapManager;
-    private SpriteRenderer spriteRenderer;
+
+    private Animator animator;
+    private bool lastInForest;
 
     private void Awake()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        animator = GetComponent<Animator>();
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        if (tileMapManager.GetBehavoirForCurrentTile(transform.position).IsShaded == true)
+        if (tileMapManager == null || animator == null)
         {
-            spriteRenderer.color = Color.black;
-        } else
-        {
-            spriteRenderer.color = Color.white;
+            return;
         }
+
+        bool inForest = tileMapManager.GetBehavoirForCurrentTile(transform.position).InForest;
+        if (inForest == lastInForest)
+        {
+            return;
+        }
+
+        lastInForest = inForest;
+        animator.SetBool(InForestHash, inForest);
     }
 }

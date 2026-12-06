@@ -14,12 +14,6 @@ public class ShopUIController : MonoBehaviour
     [SerializeField] private GameObject descriptionPanel;
     [SerializeField] private TMP_Text descriptionText;
     [SerializeField] private float descriptionSpacing = -7f;
-    [SerializeField] private GameObject confirmPanel;
-    [SerializeField] private TMP_Text confirmText;
-    [SerializeField] private List<MainMenuOptionRow> confirmOptions = new List<MainMenuOptionRow>();
-    [SerializeField] private Image confirmCursor;
-    [SerializeField] private GameObject messagePanel;
-    [SerializeField] private TMP_Text messageText;
     [SerializeField] private float cursorOffsetFromOptionLeft = 6f;
 
     private readonly List<ShopUIRow> rows = new List<ShopUIRow>();
@@ -27,9 +21,6 @@ public class ShopUIController : MonoBehaviour
     private readonly List<ShopListing> activeListings = new List<ShopListing>();
     private UIListNavigator navigator;
     private int selectedIndex;
-    private int confirmIndex;
-    private bool confirmOpen;
-    private bool messageOpen;
     private Vector2 cursorSize = new Vector2(8f, 8f);
     private RectTransform panelRect;
     private RectTransform descriptionPanelRect;
@@ -50,10 +41,6 @@ public class ShopUIController : MonoBehaviour
         if (menuCursor != null && menuCursor.rectTransform.sizeDelta.x > 0f)
         {
             cursorSize = menuCursor.rectTransform.sizeDelta;
-        }
-        else if (confirmCursor != null && confirmCursor.rectTransform.sizeDelta.x > 0f)
-        {
-            cursorSize = confirmCursor.rectTransform.sizeDelta;
         }
 
         CloseImmediate();
@@ -77,11 +64,9 @@ public class ShopUIController : MonoBehaviour
         }
 
         selectedIndex = 0;
-        confirmOpen = false;
-        CloseMessageImmediate();
-        if (confirmPanel != null)
+        if (SharedDialogUI.Instance != null)
         {
-            confirmPanel.SetActive(false);
+            SharedDialogUI.Instance.Close();
         }
 
         panelRoot.SetActive(true);
@@ -96,10 +81,9 @@ public class ShopUIController : MonoBehaviour
 
     public void Close()
     {
-        CloseMessageImmediate();
-        if (confirmPanel != null)
+        if (SharedDialogUI.Instance != null)
         {
-            confirmPanel.SetActive(false);
+            SharedDialogUI.Instance.Close();
         }
 
         if (descriptionPanel != null)
@@ -107,7 +91,6 @@ public class ShopUIController : MonoBehaviour
             descriptionPanel.SetActive(false);
         }
 
-        confirmOpen = false;
         panelRoot.SetActive(false);
         GameplayUI.IsShopOpen = false;
         GameplayUI.NotifyClosed();
@@ -121,18 +104,11 @@ public class ShopUIController : MonoBehaviour
             panelRoot.SetActive(false);
         }
 
-        if (confirmPanel != null)
-        {
-            confirmPanel.SetActive(false);
-        }
-
         if (descriptionPanel != null)
         {
             descriptionPanel.SetActive(false);
         }
 
-        CloseMessageImmediate();
-        confirmOpen = false;
         GameplayUI.IsShopOpen = false;
     }
 
@@ -143,15 +119,19 @@ public class ShopUIController : MonoBehaviour
             return;
         }
 
-        if (messageOpen)
+        if (SharedDialogUI.IsOpen)
         {
-            HandleMessageDialog();
+            if (menuCursor != null)
+            {
+                menuCursor.enabled = false;
+            }
+
             return;
         }
 
-        if (confirmOpen)
+        // SharedDialogUI closes on the same ConfirmPressed frame; ignore it so we don't reopen.
+        if (Time.frameCount <= GameplayUI.LastClosedFrame)
         {
-            HandleConfirmDialog();
             return;
         }
 
@@ -225,87 +205,46 @@ public class ShopUIController : MonoBehaviour
             return;
         }
 
-        confirmOpen = true;
-        confirmIndex = 0;
-        navigator.Prepare(0);
-        if (confirmPanel != null)
-        {
-            confirmPanel.SetActive(true);
-        }
-
-        if (confirmText != null)
-        {
-            confirmText.text = $"Purchase {item.displayName}?";
-        }
-
-        RefreshConfirm();
-        PositionListCursor();
-    }
-
-    private void HandleConfirmDialog()
-    {
-        if (GameplayUI.CancelPressed())
-        {
-            CloseConfirm();
-            return;
-        }
-
-        if (navigator.TickVertical(confirmOptions.Count) || navigator.TickHorizontal(confirmOptions.Count))
-        {
-            confirmIndex = navigator.Index;
-            RefreshConfirm();
-        }
-
-        if (!GameplayUI.ConfirmPressed())
+        SharedDialogUI dialog = SharedDialogUI.Instance;
+        if (dialog == null)
         {
             return;
         }
 
-        if (confirmIndex == 0)
+        if (menuCursor != null)
         {
-            TryPurchase();
+            menuCursor.enabled = false;
         }
 
-        CloseConfirm();
-    }
-
-    private void HandleMessageDialog()
-    {
-        if (GameplayUI.ConfirmPressed())
+        dialog.ShowConfirm($"Purchase {item.displayName}?", confirmed =>
         {
-            CloseMessage();
-        }
+            if (confirmed)
+            {
+                TryPurchase();
+            }
+
+            navigator.Prepare(selectedIndex, false);
+            RefreshSelection();
+        }, managePlayerFreeze: false);
     }
 
     private void ShowMessage(string message)
     {
-        messageOpen = true;
-        if (messageText != null)
+        SharedDialogUI dialog = SharedDialogUI.Instance;
+        if (dialog == null)
         {
-            messageText.text = message;
+            return;
         }
 
-        if (messagePanel != null)
+        if (menuCursor != null)
         {
-            messagePanel.SetActive(true);
+            menuCursor.enabled = false;
         }
 
-        PositionListCursor();
-    }
-
-    private void CloseMessage()
-    {
-        CloseMessageImmediate();
-        RefreshSelection();
-    }
-
-    private void CloseMessageImmediate()
-    {
-        messageOpen = false;
-        if (messagePanel != null)
+        dialog.ShowMessage(message, () =>
         {
-            messagePanel.SetActive(false);
-        }
+            RefreshSelection();
+        }, managePlayerFreeze: false);
     }
 
     private void TryPurchase()
@@ -343,18 +282,6 @@ public class ShopUIController : MonoBehaviour
         }
 
         return true;
-    }
-
-    private void CloseConfirm()
-    {
-        confirmOpen = false;
-        if (confirmPanel != null)
-        {
-            confirmPanel.SetActive(false);
-        }
-
-        navigator.Prepare(selectedIndex, false);
-        RefreshSelection();
     }
 
     private void RefreshSelection()
@@ -396,8 +323,8 @@ public class ShopUIController : MonoBehaviour
             return;
         }
 
-        menuCursor.enabled = !confirmOpen && !messageOpen;
-        if (confirmOpen || messageOpen)
+        menuCursor.enabled = !SharedDialogUI.IsOpen;
+        if (SharedDialogUI.IsOpen)
         {
             return;
         }
@@ -447,71 +374,6 @@ public class ShopUIController : MonoBehaviour
 
         float underneathY = panelRect.anchoredPosition.y - panelRect.rect.height - descriptionSpacing;
         descriptionPanelRect.anchoredPosition = new Vector2(panelRect.anchoredPosition.x, underneathY);
-    }
-
-    private void RefreshConfirm()
-    {
-        for (int i = 0; i < confirmOptions.Count; i++)
-        {
-            if (confirmOptions[i] != null)
-            {
-                confirmOptions[i].Refresh(i == confirmIndex, false);
-            }
-        }
-
-        RebuildConfirmLayout();
-        PositionConfirmCursor();
-    }
-
-    private void RebuildConfirmLayout()
-    {
-        if (confirmOptions.Count == 0 || confirmOptions[0] == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < confirmOptions.Count; i++)
-        {
-            if (confirmOptions[i] == null)
-            {
-                continue;
-            }
-
-            RectTransform labelRect = confirmOptions[i].LabelRectTransform;
-            if (labelRect != null)
-            {
-                LayoutRebuilder.ForceRebuildLayoutImmediate(labelRect);
-            }
-
-            LayoutRebuilder.ForceRebuildLayoutImmediate(confirmOptions[i].RectTransform);
-        }
-
-        RectTransform optionsRoot = confirmOptions[0].RectTransform.parent as RectTransform;
-        if (optionsRoot != null)
-        {
-            LayoutRebuilder.ForceRebuildLayoutImmediate(optionsRoot);
-        }
-    }
-
-    private void PositionConfirmCursor()
-    {
-        if (confirmCursor == null || confirmIndex < 0 || confirmIndex >= confirmOptions.Count)
-        {
-            return;
-        }
-
-        MainMenuOptionRow option = confirmOptions[confirmIndex];
-        if (option == null)
-        {
-            return;
-        }
-
-        UIMenuCursor.PositionLeftOf(
-            confirmCursor,
-            option.LabelRectTransform,
-            cursorOffsetFromOptionLeft,
-            cursorSize
-        );
     }
 
     private bool IsDoneSelected()

@@ -6,9 +6,10 @@ public static class GameplayUI
     public static bool IsCraftingOpen { get; set; }
     public static bool IsMainMenuOpen { get; set; }
     public static bool IsShopOpen { get; set; }
+    public static bool IsConfirmDialogOpen { get; set; }
     public static int LastClosedFrame { get; private set; } = -1;
 
-    public static bool IsBlocking => IsCraftingOpen || IsMainMenuOpen || IsShopOpen;
+    public static bool IsBlocking => IsCraftingOpen || IsMainMenuOpen || IsShopOpen || IsConfirmDialogOpen;
 
     public static bool ConfirmPressed()
     {
