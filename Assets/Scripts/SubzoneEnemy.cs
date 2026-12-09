@@ -6,7 +6,7 @@ using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(SpriteRenderer))]
-[RequireComponent(typeof(DamageFlash))]
+[RequireComponent(typeof(SpriteFlash))]
 [RequireComponent(typeof(Animator))]
 [RequireComponent(typeof(CapsuleCollider2D))]
 public class SubzoneEnemy : MonoBehaviour, IDamageable
@@ -18,7 +18,7 @@ public class SubzoneEnemy : MonoBehaviour, IDamageable
     protected float patrolTime;
     protected Rigidbody2D rigidBody;
     protected SpriteRenderer spriteRenderer;
-    protected DamageFlash damageFlash;
+    protected SpriteFlash damageFlash;
     protected Animator _animator;
     protected bool _isDying = false;
     [SerializeField] protected CameraShake cameraShake;
@@ -36,7 +36,7 @@ public class SubzoneEnemy : MonoBehaviour, IDamageable
     {
         rigidBody = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
-        damageFlash = GetComponent<DamageFlash>();
+        damageFlash = GetComponent<SpriteFlash>();
         _animator = GetComponent<Animator>();
     }
 
@@ -104,7 +104,7 @@ public class SubzoneEnemy : MonoBehaviour, IDamageable
             return;
         }
 
-        damageFlash.Flash();
+        damageFlash.PlayDamage();
 
         if (CanBeStunned())
             BeginHitStun();

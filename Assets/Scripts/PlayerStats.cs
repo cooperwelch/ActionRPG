@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +7,9 @@ using UnityEngine;
 public static class PlayerStats
 {
     private static PlayerState S => GameState.Current.player;
+
+    /// <summary>Raised when Heal() is invoked with a positive amount (before/regardless of cap).</summary>
+    public static event Action<int> OnHealed;
 
     public static int Attack => S.attack;
     public static int Defense => S.defense;
@@ -146,7 +150,9 @@ public static class PlayerStats
 
         int before = S.health;
         S.health = Mathf.Min(S.healthCapacity, S.health + amount);
-        return S.health - before;
+        int healed = S.health - before;
+        OnHealed?.Invoke(healed);
+        return healed;
     }
 
     private static void EnsureInventory()

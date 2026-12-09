@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   shopId: IntroTown
   listings:
+  - item: {fileID: 11400000, guid: cac7a0b7af6b748c89c8b0bd56023c64, type: 2}
+    stockLimit: -1
   - item: {fileID: 11400000, guid: 2e8b4c6d0a1f4e93b7c5d8a2e4f01759, type: 2}
     stockLimit: -1
   - item: {fileID: 11400000, guid: a1b2c3d4e5f64789a0b1c2d3e4f50617, type: 2}

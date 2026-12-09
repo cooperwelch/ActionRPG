@@ -4,9 +4,9 @@ using UnityEngine;
 
 public class TempleFoodTable : MonoBehaviour
 {
-    private const string EatConfirmMessage = "Eat food to restore health?";
+    private const string EatConfirmMessage = "A table of fresh food. Eat?";
     private const string HealthRestoredMessage = "Health restored";
-    private const float PostConfirmDelay = 0.1f;
+    private const float PostConfirmDelay = 0.5f;
 
     [SerializeField] private GameObject toolTipIcon;
 
@@ -94,7 +94,7 @@ public class TempleFoodTable : MonoBehaviour
         // Keep gameplay blocked while healing between dialogs.
         GameplayUI.IsConfirmDialogOpen = true;
 
-        PlayerStats.ResetHealthForContinue();
+        PlayerStats.Heal(PlayerStats.HealthCapacity);
 
         SubzoneHUD hud = FindObjectOfType<SubzoneHUD>();
         if (hud != null)

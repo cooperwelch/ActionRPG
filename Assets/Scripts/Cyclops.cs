@@ -21,7 +21,7 @@ public class Cyclops : MonoBehaviour, IDamageable
     [SerializeField] private CameraShake cameraShake;
     [SerializeField] private SandWave sandWave;
     [SerializeField] private Transform swipeAttackPoint;
-    [SerializeField] private DamageFlash damageFlash;
+    [SerializeField] private SpriteFlash damageFlash;
     [SerializeField] private float walkSpeed = 2.5f;
     [SerializeField] private float swipeLungeDistance = 3f;
     [SerializeField] private float swipeLungeDuration = 0.375f;
@@ -806,7 +806,7 @@ public class Cyclops : MonoBehaviour, IDamageable
 
         if (health > 0)
         {
-            damageFlash.Flash();
+            damageFlash.PlayDamage();
         }
     }
 }

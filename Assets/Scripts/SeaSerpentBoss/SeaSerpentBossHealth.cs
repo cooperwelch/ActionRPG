@@ -10,7 +10,7 @@ public class SeaSerpentBossHealth : MonoBehaviour, IDamageable
     // Matches the 14-slot boss HUD meter (same as the Cyclops).
     [SerializeField] private int maxHealth = 14;
     [SerializeField] private SubzoneAudioManager audioManager;
-    [SerializeField] private DamageFlash[] damageFlashes;
+    [SerializeField] private SpriteFlash[] damageFlashes;
 
     public int CurrentHealth { get; private set; }
     public int MaxHealth => maxHealth;
@@ -41,9 +41,9 @@ public class SeaSerpentBossHealth : MonoBehaviour, IDamageable
 
         if (!IsDead)
         {
-            foreach (DamageFlash flash in damageFlashes)
+            foreach (SpriteFlash flash in damageFlashes)
             {
-                if (flash != null) flash.Flash();
+                if (flash != null) flash.PlayDamage();
             }
         }
     }
