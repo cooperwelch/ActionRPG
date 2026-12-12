@@ -66,8 +66,8 @@ public class EquipmentUIController : MonoBehaviour
         CacheControllers();
         EnsureSlots();
 
-        BindRow(primarySlots, PlayerStats.MeleeWeapons, PlayerStats.MeleeWeapon, PrimaryRow, focusedRow, focusedColumn, hasFocus, true);
-        BindRow(secondarySlots, PlayerStats.SecondaryWeapons, PlayerStats.SecondaryWeapon, SecondaryRow, focusedRow, focusedColumn, hasFocus, false);
+        BindRow(primarySlots, PlayerStats.MeleeWeapon, PrimaryRow, focusedRow, focusedColumn, hasFocus, true);
+        BindRow(secondarySlots, PlayerStats.SecondaryWeapon, SecondaryRow, focusedRow, focusedColumn, hasFocus, false);
 
         string displayName = string.Empty;
         int attackDamage = 0;
@@ -106,7 +106,7 @@ public class EquipmentUIController : MonoBehaviour
 
         if (focusedRow == PrimaryRow)
         {
-            string weaponName = GetAcquiredName(PlayerStats.MeleeWeapons, focusedColumn);
+            string weaponName = GetOwnedWeaponNameAtSlot(PrimaryRow, focusedColumn);
             if (string.IsNullOrEmpty(weaponName) || weaponName == PlayerStats.MeleeWeapon)
             {
                 return false;
@@ -132,7 +132,7 @@ public class EquipmentUIController : MonoBehaviour
 
         if (focusedRow == SecondaryRow)
         {
-            string weaponName = GetAcquiredName(PlayerStats.SecondaryWeapons, focusedColumn);
+            string weaponName = GetOwnedWeaponNameAtSlot(SecondaryRow, focusedColumn);
             if (string.IsNullOrEmpty(weaponName) || weaponName == PlayerStats.SecondaryWeapon)
             {
                 return false;
@@ -189,7 +189,6 @@ public class EquipmentUIController : MonoBehaviour
 
     private void BindRow(
         List<EquipmentSlotView> slots,
-        List<string> acquired,
         string equippedName,
         int row,
         int focusedRow,
@@ -204,7 +203,7 @@ public class EquipmentUIController : MonoBehaviour
                 continue;
             }
 
-            string weaponName = GetAcquiredName(acquired, i);
+            string weaponName = GetOwnedWeaponNameAtSlot(row, i);
             bool focused = hasFocus && focusedRow == row && focusedColumn == i;
             bool equipped = !string.IsNullOrEmpty(weaponName) && weaponName == equippedName;
             Sprite icon = null;
@@ -244,12 +243,15 @@ public class EquipmentUIController : MonoBehaviour
         displayName = string.Empty;
         attackDamage = 0;
 
+        string weaponName = GetOwnedWeaponNameAtSlot(row, column);
+        if (string.IsNullOrEmpty(weaponName) || weaponCatalog == null)
+        {
+            return false;
+        }
+
         if (row == PrimaryRow)
         {
-            string weaponName = GetAcquiredName(PlayerStats.MeleeWeapons, column);
-            if (string.IsNullOrEmpty(weaponName)
-                || weaponCatalog == null
-                || !weaponCatalog.TryGetMelee(weaponName, out MeleeWeapon weapon))
+            if (!weaponCatalog.TryGetMelee(weaponName, out MeleeWeapon weapon))
             {
                 return false;
             }
@@ -261,10 +263,7 @@ public class EquipmentUIController : MonoBehaviour
 
         if (row == SecondaryRow)
         {
-            string weaponName = GetAcquiredName(PlayerStats.SecondaryWeapons, column);
-            if (string.IsNullOrEmpty(weaponName)
-                || weaponCatalog == null
-                || !weaponCatalog.TryGetSecondary(weaponName, out SecondaryWeapon weapon))
+            if (!weaponCatalog.TryGetSecondary(weaponName, out SecondaryWeapon weapon))
             {
                 return false;
             }
@@ -277,14 +276,36 @@ public class EquipmentUIController : MonoBehaviour
         return false;
     }
 
-    private static string GetAcquiredName(List<string> acquired, int index)
+    private string GetOwnedWeaponNameAtSlot(int row, int column)
     {
-        if (acquired == null || index < 0 || index >= acquired.Count)
+        if (weaponCatalog == null || column < 0 || column >= SlotsPerRow)
         {
             return null;
         }
 
-        return acquired[index];
+        if (row == PrimaryRow)
+        {
+            MeleeWeapon weapon = weaponCatalog.GetMeleeAt(column);
+            if (weapon == null)
+            {
+                return null;
+            }
+
+            return PlayerStats.HasMeleeWeapon(weapon.name) ? weapon.name : null;
+        }
+
+        if (row == SecondaryRow)
+        {
+            SecondaryWeapon weapon = weaponCatalog.GetSecondaryAt(column);
+            if (weapon == null)
+            {
+                return null;
+            }
+
+            return PlayerStats.HasSecondaryWeapon(weapon.name) ? weapon.name : null;
+        }
+
+        return null;
     }
 
     private void PositionCursor(int focusedRow, int focusedColumn, bool showCursor)

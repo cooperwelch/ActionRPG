@@ -20,12 +20,27 @@ public static class PlayerStats
     public static List<string> MeleeWeapons => S.meleeWeapons;
     public static string SecondaryWeapon => S.secondaryWeapon;
     public static List<string> SecondaryWeapons => S.secondaryWeapons;
+
+    public static bool HasMeleeWeapon(string weaponName)
+    {
+        EnsureMeleeWeapons();
+        return !string.IsNullOrEmpty(weaponName) && S.meleeWeapons.Contains(weaponName);
+    }
+
+    public static bool HasSecondaryWeapon(string weaponName)
+    {
+        return !string.IsNullOrEmpty(weaponName)
+            && S.secondaryWeapons != null
+            && S.secondaryWeapons.Contains(weaponName);
+    }
     public static int Ore => S.ore;
     public static int Denarius => S.denarius;
-    public static bool HasCraftingHammer => S.hasCraftingHammer;
+    public static IReadOnlyList<string> KeyItems => S.keyItems;
     public static int CraftingHammerLevel => S.craftingHammerLevel;
     public static bool IsCyclopsDefeated => S.isCyclopsDefeated;
-    public static bool HasCyclopsEye => S.hasCyclopsEye;
+    public static bool HasCraftingHammer => HasKeyItem(KeyItemIds.CraftingHammer);
+    public static bool HasCyclopsEye => HasKeyItem(KeyItemIds.CyclopsEye);
+    public static bool HasAnyKeyItem => S.keyItems != null && S.keyItems.Count > 0;
     public const int DefaultInventoryCapacity = PlayerState.DefaultInventoryCapacity;
     public static int InventoryCapacity => S.inventoryCapacity;
     public static List<ItemDefinition> Inventory => S.inventory;
@@ -36,15 +51,45 @@ public static class PlayerStats
 
     public static List<string> OverworldDestroyList => S.overworldDestroyList;
 
+    public static bool HasKeyItem(string itemId)
+    {
+        EnsureKeyItems();
+        return !string.IsNullOrEmpty(itemId) && S.keyItems.Contains(itemId);
+    }
+
+    public static void AcquireKeyItem(string itemId)
+    {
+        EnsureKeyItems();
+        if (string.IsNullOrEmpty(itemId) || S.keyItems.Contains(itemId))
+        {
+            return;
+        }
+
+        S.keyItems.Add(itemId);
+
+        if (itemId == KeyItemIds.CraftingHammer)
+        {
+            PixelCrushers.DialogueSystem.DialogueLua.SetVariable("hasCraftingHammer", true);
+        }
+    }
+
     public static void AcquireCraftingHammer()
     {
-        S.hasCraftingHammer = true;
+        AcquireKeyItem(KeyItemIds.CraftingHammer);
         Debug.Log("AcquireCraftingHammer");
     }
 
     public static void AcquireCyclopsEye()
     {
-        S.hasCyclopsEye = true;
+        AcquireKeyItem(KeyItemIds.CyclopsEye);
+    }
+
+    private static void EnsureKeyItems()
+    {
+        if (S.keyItems == null)
+        {
+            S.keyItems = new List<string>();
+        }
     }
 
     public static bool SpendOre(int amount)

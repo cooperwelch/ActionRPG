@@ -11,7 +11,8 @@ public class MainMenuUIController : MonoBehaviour
         Mode,
         Use,
         Drop,
-        Equipment
+        Equipment,
+        KeyItems
     }
 
     private const int MainOptionInventory = 0;
@@ -23,12 +24,14 @@ public class MainMenuUIController : MonoBehaviour
     [SerializeField] private GameObject modePanel;
     [SerializeField] private GameObject inventoryPanel;
     [SerializeField] private GameObject equipmentPanel;
+    [SerializeField] private GameObject keyItemsPanel;
     [SerializeField] private List<MainMenuOptionRow> mainOptions = new List<MainMenuOptionRow>();
     [SerializeField] private List<MainMenuOptionRow> modeOptions = new List<MainMenuOptionRow>();
     [SerializeField] private Image mainCursor;
     [SerializeField] private Image modeCursor;
     [SerializeField] private InventoryUIController inventoryUI;
     [SerializeField] private EquipmentUIController equipmentUI;
+    [SerializeField] private KeyItemsUIController keyItemsUI;
     [SerializeField] private float cursorOffsetFromOptionLeft = 6f;
 
     private UIListNavigator navigator;
@@ -38,6 +41,7 @@ public class MainMenuUIController : MonoBehaviour
     private int inventoryIndex;
     private int equipmentRow;
     private int equipmentColumn;
+    private int keyItemsIndex;
     private SubzoneHUD subzoneHUD;
     private Vector2 cursorSize = new Vector2(8f, 8f);
 
@@ -95,6 +99,8 @@ public class MainMenuUIController : MonoBehaviour
         panelRoot.SetActive(true);
         SetInventoryVisible(false);
         SetEquipmentVisible(false);
+        SetKeyItemsVisible(false);
+        RefreshKeyItemsOptionEnabled();
         Canvas.ForceUpdateCanvases();
         RebuildLayout(LayoutRootOf(mainOptions));
         state = MenuState.Main;
@@ -130,6 +136,7 @@ public class MainMenuUIController : MonoBehaviour
 
         SetInventoryVisible(false);
         SetEquipmentVisible(false);
+        SetKeyItemsVisible(false);
         state = MenuState.Closed;
         GameplayUI.IsMainMenuOpen = false;
     }
@@ -160,6 +167,12 @@ public class MainMenuUIController : MonoBehaviour
                 break;
             case MenuState.Equipment:
                 HandleEquipmentNavigation();
+                break;
+            case MenuState.KeyItems:
+                if (keyItemsUI != null && keyItemsUI.TryMoveFocus(ref keyItemsIndex, navigator))
+                {
+                    keyItemsUI.Refresh(keyItemsIndex, true);
+                }
                 break;
         }
     }
@@ -213,6 +226,10 @@ public class MainMenuUIController : MonoBehaviour
                 {
                     OpenEquipment();
                 }
+                else if (mainIndex == MainOptionKeyItems)
+                {
+                    OpenKeyItems();
+                }
                 else if (mainIndex == MainOptionQuit)
                 {
                     Close();
@@ -251,6 +268,8 @@ public class MainMenuUIController : MonoBehaviour
                     equipmentUI.Refresh(equipmentRow, equipmentColumn, true);
                 }
                 break;
+            case MenuState.KeyItems:
+                break;
         }
     }
 
@@ -285,12 +304,19 @@ public class MainMenuUIController : MonoBehaviour
                 navigator.Prepare(mainIndex, false);
                 RefreshMain(false);
                 break;
+            case MenuState.KeyItems:
+                SetKeyItemsVisible(false);
+                state = MenuState.Main;
+                navigator.Prepare(mainIndex, false);
+                RefreshMain(false);
+                break;
         }
     }
 
     private void OpenInventory()
     {
         SetEquipmentVisible(false);
+        SetKeyItemsVisible(false);
         SetInventoryVisible(true);
         modeIndex = FirstEnabledIndex(modeOptions);
         state = MenuState.Mode;
@@ -309,6 +335,7 @@ public class MainMenuUIController : MonoBehaviour
     private void OpenEquipment()
     {
         SetInventoryVisible(false);
+        SetKeyItemsVisible(false);
         SetEquipmentVisible(true);
         equipmentRow = EquipmentUIController.PrimaryRow;
         equipmentColumn = 0;
@@ -319,6 +346,27 @@ public class MainMenuUIController : MonoBehaviour
         if (equipmentUI != null)
         {
             equipmentUI.Refresh(equipmentRow, equipmentColumn, true);
+        }
+    }
+
+    private void OpenKeyItems()
+    {
+        if (!PlayerStats.HasAnyKeyItem)
+        {
+            return;
+        }
+
+        SetInventoryVisible(false);
+        SetEquipmentVisible(false);
+        SetKeyItemsVisible(true);
+        keyItemsIndex = 0;
+        state = MenuState.KeyItems;
+        navigator.Prepare(keyItemsIndex);
+        RefreshMain(true);
+        Canvas.ForceUpdateCanvases();
+        if (keyItemsUI != null)
+        {
+            keyItemsUI.Refresh(keyItemsIndex, true);
         }
     }
 
@@ -352,6 +400,34 @@ public class MainMenuUIController : MonoBehaviour
         {
             equipmentUI.HideDescription();
             equipmentUI.Refresh(0, 0, false);
+        }
+    }
+
+    private void SetKeyItemsVisible(bool visible)
+    {
+        if (keyItemsPanel != null)
+        {
+            keyItemsPanel.SetActive(visible);
+        }
+
+        if (!visible && keyItemsUI != null)
+        {
+            keyItemsUI.HideDescription();
+            keyItemsUI.Refresh(-1, false);
+        }
+    }
+
+    private void RefreshKeyItemsOptionEnabled()
+    {
+        if (mainOptions == null || MainOptionKeyItems < 0 || MainOptionKeyItems >= mainOptions.Count)
+        {
+            return;
+        }
+
+        MainMenuOptionRow keyItemsOption = mainOptions[MainOptionKeyItems];
+        if (keyItemsOption != null)
+        {
+            keyItemsOption.SetEnabled(PlayerStats.HasAnyKeyItem);
         }
     }
 

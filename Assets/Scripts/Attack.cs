@@ -39,6 +39,7 @@ public class Attack : MonoBehaviour, IDamageable
 	private SpriteRenderer spriteRenderer;
     private PlayerMovement playerMovement;
     private CharacterController2D controller;
+	private SpriteFlash spriteFlash;
 	private bool shouldCheckGroundedForKnockback = false;
     private bool playerWasKnockedBack = false;
     private bool dead = false;
@@ -56,6 +57,7 @@ public class Attack : MonoBehaviour, IDamageable
 		spriteRenderer = GetComponent<SpriteRenderer>();
         playerMovement = gameObject.GetComponent<PlayerMovement>();
         controller = gameObject.GetComponent<CharacterController2D>();
+		spriteFlash = GetComponent<SpriteFlash>();
 
         Physics2D.IgnoreLayerCollision(PLAYER_COLLISION_LAYER, ENEMY_COLLISION_LAYER, false);
     }
@@ -263,6 +265,11 @@ public class Attack : MonoBehaviour, IDamageable
 		subzoneHUD.ReducePlayerHealthMeter(damage);
 		audioManager.PlayDamage();
 		PlayerStats.ApplyDamage(damage);
+
+		if (spriteFlash != null)
+		{
+			spriteFlash.PlayDamage();
+		}
 
 		playerMovement.StopForKnockback();
 		// Lock physics to no-friction so slope max-friction cannot cancel the knock arc.

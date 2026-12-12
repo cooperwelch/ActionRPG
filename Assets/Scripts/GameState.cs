@@ -60,10 +60,9 @@ public class PlayerState
 
     public int ore = 0;
     public int denarius = 25;
-    public bool hasCraftingHammer = false;
+    public List<string> keyItems = new List<string>();
     public int craftingHammerLevel = 1;
     public bool isCyclopsDefeated = false;
-    public bool hasCyclopsEye = false;
 
     public int inventoryCapacity = DefaultInventoryCapacity;
     // Item assets. Fine for carrying between scenes; saving to disk will need stable item IDs instead.
@@ -100,10 +99,9 @@ public class PlayerState
             secondaryWeaponAmmo = CloneAmmo(secondaryWeaponAmmo),
             ore = ore,
             denarius = denarius,
-            hasCraftingHammer = hasCraftingHammer,
+            keyItems = keyItems != null ? new List<string>(keyItems) : new List<string>(),
             craftingHammerLevel = craftingHammerLevel,
             isCyclopsDefeated = isCyclopsDefeated,
-            hasCyclopsEye = hasCyclopsEye,
             inventoryCapacity = inventoryCapacity,
             inventory = inventory != null ? new List<ItemDefinition>(inventory) : CreateEmptyInventory(inventoryCapacity),
             powerupDestroy = powerupDestroy != null ? new List<string>(powerupDestroy) : new List<string>(),

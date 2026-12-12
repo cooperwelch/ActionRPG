@@ -13,6 +13,11 @@ public class MainMenuOptionRow : MonoBehaviour
     public RectTransform RectTransform => transform as RectTransform;
     public RectTransform LabelRectTransform => label != null ? label.rectTransform : RectTransform;
 
+    public void SetEnabled(bool enabled)
+    {
+        enabledOption = enabled;
+    }
+
     public void Refresh(bool focused, bool disabled)
     {
         if (label == null)

@@ -40,6 +40,26 @@ public class WeaponCatalog : ScriptableObject
         return secondaryByName.TryGetValue(weaponName, out weapon) && weapon != null;
     }
 
+    public MeleeWeapon GetMeleeAt(int index)
+    {
+        if (meleeWeapons == null || index < 0 || index >= meleeWeapons.Count)
+        {
+            return null;
+        }
+
+        return meleeWeapons[index];
+    }
+
+    public SecondaryWeapon GetSecondaryAt(int index)
+    {
+        if (secondaryWeapons == null || index < 0 || index >= secondaryWeapons.Count)
+        {
+            return null;
+        }
+
+        return secondaryWeapons[index];
+    }
+
     private void EnsureMaps()
     {
         if (meleeByName != null && secondaryByName != null)
