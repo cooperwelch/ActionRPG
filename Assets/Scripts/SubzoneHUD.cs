@@ -15,6 +15,7 @@ public class SubzoneHUD : MonoBehaviour
     [SerializeField] private TMP_Text denariusValueText;
     [SerializeField] private Image itemFrame;
     [SerializeField] private Image secondaryItemFrame;
+    [SerializeField] private GameObject ammoRoot;
     [SerializeField] private Color ammoNormalColor = Color.white;
     [SerializeField] private Color ammoEmptyColor = new Color(0.5f, 0.5f, 0.5f, 1f);
     [SerializeField] private GameObject hudChrome;
@@ -94,10 +95,12 @@ public class SubzoneHUD : MonoBehaviour
             defenseValueText.text = PlayerStats.Defense.ToString();
         }
 
+        bool hasSecondary = !string.IsNullOrEmpty(PlayerStats.SecondaryWeapon);
+        ApplyAmmoVisibility(hasSecondary);
+
         if (ammoValueText != null)
         {
             int ammo = GetSecondaryWeaponAmmo();
-            bool hasSecondary = !string.IsNullOrEmpty(PlayerStats.SecondaryWeapon);
             ammoValueText.text = hasSecondary ? ammo.ToString("D2") : "00";
             ammoValueText.color = !hasSecondary || ammo <= 0 ? ammoEmptyColor : ammoNormalColor;
         }
@@ -229,5 +232,18 @@ public class SubzoneHUD : MonoBehaviour
         }
 
         hudChrome.SetActive(!hudVisibleWithMenuOnly || menuOpen);
+    }
+
+    private void ApplyAmmoVisibility(bool hasSecondary)
+    {
+        if (ammoRoot == null)
+        {
+            return;
+        }
+
+        if (ammoRoot.activeSelf != hasSecondary)
+        {
+            ammoRoot.SetActive(hasSecondary);
+        }
     }
 }

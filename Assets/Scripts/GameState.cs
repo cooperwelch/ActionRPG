@@ -63,6 +63,7 @@ public class PlayerState
     public bool hasCraftingHammer = false;
     public int craftingHammerLevel = 1;
     public bool isCyclopsDefeated = false;
+    public bool hasCyclopsEye = false;
 
     public int inventoryCapacity = DefaultInventoryCapacity;
     // Item assets. Fine for carrying between scenes; saving to disk will need stable item IDs instead.
@@ -102,6 +103,7 @@ public class PlayerState
             hasCraftingHammer = hasCraftingHammer,
             craftingHammerLevel = craftingHammerLevel,
             isCyclopsDefeated = isCyclopsDefeated,
+            hasCyclopsEye = hasCyclopsEye,
             inventoryCapacity = inventoryCapacity,
             inventory = inventory != null ? new List<ItemDefinition>(inventory) : CreateEmptyInventory(inventoryCapacity),
             powerupDestroy = powerupDestroy != null ? new List<string>(powerupDestroy) : new List<string>(),

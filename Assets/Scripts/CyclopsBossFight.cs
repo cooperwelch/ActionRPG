@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Cinemachine;
 using Language.Lua;
+using PixelCrushers.DialogueSystem;
 using UnityEngine;
 
 public class CyclopsBossFight : MonoBehaviour
@@ -20,7 +21,8 @@ public class CyclopsBossFight : MonoBehaviour
 
     private bool moveCam = false;
     private bool playerNeedsUnfreeze = false;
-    private bool reset = false;
+    private bool deathAftermathStarted = false;
+    private bool arenaUnlockStarted = false;
     private Transform originalVirtualCameraFollow;
     private bool moveCamBackToPlayer = false;
 
@@ -94,10 +96,19 @@ public class CyclopsBossFight : MonoBehaviour
 
         if (stateMachine.bossState == CyclopsBossStateMachine.BossState.Dead)
         {
-            if (!reset)
+            if (!deathAftermathStarted)
             {
-                reset = true;
+                deathAftermathStarted = true;
                 subzoneHUD.FillPlayerHealthMeter();
+                // Keep arena walls up and camera locked on the fight until the eye is acquired.
+                // CyclopsDie already re-enables movement after the death animation.
+            }
+
+            if (!arenaUnlockStarted
+                && PlayerStats.HasCyclopsEye
+                && !DialogueManager.IsConversationActive)
+            {
+                arenaUnlockStarted = true;
                 DisableColliders();
                 moveCamBackToPlayer = true;
                 playerMovement.StopForDialogue();

@@ -14,8 +14,9 @@ public class MainMenuUIController : MonoBehaviour
         Equipment
     }
 
-    private const int MainOptionItems = 0;
+    private const int MainOptionInventory = 0;
     private const int MainOptionEquipment = 1;
+    private const int MainOptionKeyItems = 2;
     private const int MainOptionQuit = 3;
 
     [SerializeField] private GameObject panelRoot;
@@ -92,7 +93,7 @@ public class MainMenuUIController : MonoBehaviour
     public void Open()
     {
         panelRoot.SetActive(true);
-        SetItemsVisible(false);
+        SetInventoryVisible(false);
         SetEquipmentVisible(false);
         Canvas.ForceUpdateCanvases();
         RebuildLayout(LayoutRootOf(mainOptions));
@@ -127,7 +128,7 @@ public class MainMenuUIController : MonoBehaviour
             panelRoot.SetActive(false);
         }
 
-        SetItemsVisible(false);
+        SetInventoryVisible(false);
         SetEquipmentVisible(false);
         state = MenuState.Closed;
         GameplayUI.IsMainMenuOpen = false;
@@ -204,9 +205,9 @@ public class MainMenuUIController : MonoBehaviour
                     return;
                 }
 
-                if (mainIndex == MainOptionItems)
+                if (mainIndex == MainOptionInventory)
                 {
-                    OpenItems();
+                    OpenInventory();
                 }
                 else if (mainIndex == MainOptionEquipment)
                 {
@@ -261,7 +262,7 @@ public class MainMenuUIController : MonoBehaviour
                 Close();
                 break;
             case MenuState.Mode:
-                SetItemsVisible(false);
+                SetInventoryVisible(false);
                 state = MenuState.Main;
                 navigator.Prepare(mainIndex, false);
                 RefreshMain(false);
@@ -287,10 +288,10 @@ public class MainMenuUIController : MonoBehaviour
         }
     }
 
-    private void OpenItems()
+    private void OpenInventory()
     {
         SetEquipmentVisible(false);
-        SetItemsVisible(true);
+        SetInventoryVisible(true);
         modeIndex = FirstEnabledIndex(modeOptions);
         state = MenuState.Mode;
         navigator.Prepare(modeIndex);
@@ -307,7 +308,7 @@ public class MainMenuUIController : MonoBehaviour
 
     private void OpenEquipment()
     {
-        SetItemsVisible(false);
+        SetInventoryVisible(false);
         SetEquipmentVisible(true);
         equipmentRow = EquipmentUIController.PrimaryRow;
         equipmentColumn = 0;
@@ -321,7 +322,7 @@ public class MainMenuUIController : MonoBehaviour
         }
     }
 
-    private void SetItemsVisible(bool visible)
+    private void SetInventoryVisible(bool visible)
     {
         if (modePanel != null)
         {
@@ -333,7 +334,7 @@ public class MainMenuUIController : MonoBehaviour
             inventoryPanel.SetActive(visible);
         }
 
-        // Description panel is a sibling of InventoryPanel; hide it when leaving Items.
+        // Description panel is a sibling of InventoryPanel; hide it when leaving Inventory.
         if (!visible && inventoryUI != null)
         {
             inventoryUI.Refresh(-1, false);

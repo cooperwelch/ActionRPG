@@ -25,6 +25,7 @@ public static class PlayerStats
     public static bool HasCraftingHammer => S.hasCraftingHammer;
     public static int CraftingHammerLevel => S.craftingHammerLevel;
     public static bool IsCyclopsDefeated => S.isCyclopsDefeated;
+    public static bool HasCyclopsEye => S.hasCyclopsEye;
     public const int DefaultInventoryCapacity = PlayerState.DefaultInventoryCapacity;
     public static int InventoryCapacity => S.inventoryCapacity;
     public static List<ItemDefinition> Inventory => S.inventory;
@@ -39,6 +40,11 @@ public static class PlayerStats
     {
         S.hasCraftingHammer = true;
         Debug.Log("AcquireCraftingHammer");
+    }
+
+    public static void AcquireCyclopsEye()
+    {
+        S.hasCyclopsEye = true;
     }
 
     public static bool SpendOre(int amount)

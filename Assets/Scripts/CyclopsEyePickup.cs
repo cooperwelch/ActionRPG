@@ -24,7 +24,7 @@ public class CyclopsEyePickup : MonoBehaviour
         }
 
         collected = true;
-        // Key-item functionality will be wired later.
+        PlayerStats.AcquireCyclopsEye();
         RunPickupDialogueIfPresent(other.transform);
         Destroy(gameObject);
     }
