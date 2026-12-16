@@ -26,8 +26,11 @@ public class SharedDialogUI : MonoBehaviour
     private Action<bool> confirmCallback;
     private Action messageCallback;
     private Vector2 cursorSize = new Vector2(8f, 8f);
+    private int openedFrame = -1;
 
     private bool isOpen => confirmOpen || messageOpen;
+
+    private bool IgnoreOpenFrameInput => Time.frameCount <= openedFrame;
 
     private void Awake()
     {
@@ -93,6 +96,7 @@ public class SharedDialogUI : MonoBehaviour
         }
 
         GameplayUI.IsConfirmDialogOpen = true;
+        openedFrame = Time.frameCount;
         if (managePlayerFreeze)
         {
             GameplayUI.FreezePlayer();
@@ -126,6 +130,7 @@ public class SharedDialogUI : MonoBehaviour
         }
 
         GameplayUI.IsConfirmDialogOpen = true;
+        openedFrame = Time.frameCount;
         if (managePlayerFreeze)
         {
             GameplayUI.FreezePlayer();
@@ -144,6 +149,11 @@ public class SharedDialogUI : MonoBehaviour
 
     private void HandleConfirmDialog()
     {
+        if (IgnoreOpenFrameInput)
+        {
+            return;
+        }
+
         if (GameplayUI.CancelPressed())
         {
             CompleteConfirm(false);
@@ -166,6 +176,11 @@ public class SharedDialogUI : MonoBehaviour
 
     private void HandleMessageDialog()
     {
+        if (IgnoreOpenFrameInput)
+        {
+            return;
+        }
+
         if (GameplayUI.ConfirmPressed())
         {
             CompleteMessage();
@@ -223,6 +238,7 @@ public class SharedDialogUI : MonoBehaviour
         messageOpen = false;
         confirmCallback = null;
         messageCallback = null;
+        openedFrame = -1;
 
         if (confirmPanel != null)
         {

@@ -14,13 +14,23 @@ public class Fader : MonoBehaviour
     public static float SteppedFadeDuration =>
         (1f / SteppedFadeAlphaStep) * SteppedFadeStepDelay;
 
+    private const float AlphaEpsilon = 0.001f;
+
     private Image image;
+    private Coroutine activeFade;
+    private int activeFadeId;
     public bool doSteppedFade = true;
 
     private void Awake()
     {
         image = GetComponent<Image>();
-        image.color = new Color(image.color.r, image.color.g, image.color.b, 1.0f);
+        SetAlpha(1.0f);
+    }
+
+    private void OnDisable()
+    {
+        activeFadeId++;
+        activeFade = null;
     }
 
     private void Start()
@@ -36,67 +46,155 @@ public class Fader : MonoBehaviour
 
     public void SmoothFadeOut()
     {
-        StartCoroutine(DoSmoothFadeOut(2.0f));
+        StartFade(DoSmoothFadeOut(2.0f));
     }
 
     public void SmoothFadeIn()
     {
-        StartCoroutine(DoSmoothFadeIn(2.0f));
+        StartFade(DoSmoothFadeIn(2.0f));
     }
 
     public IEnumerator DoSmoothFadeOut(float duration)
     {
-        float elapsedTime = 0;
-        while (image.color.a > 0)
+        int fadeId = BeginFade();
+        float startAlpha = image.color.a;
+        float elapsedTime = 0f;
+
+        while (fadeId == activeFadeId && image.color.a > AlphaEpsilon)
         {
-            float newAlpha = Mathf.Lerp(1.0f, 0, elapsedTime / duration);
-            image.color = new Color(image.color.r, image.color.g, image.color.b, newAlpha);
+            float t = duration <= 0f ? 1f : Mathf.Clamp01(elapsedTime / duration);
+            SetAlpha(Mathf.Lerp(startAlpha, 0f, t));
             elapsedTime += Time.deltaTime;
             yield return null;
         }
+
+        if (fadeId != activeFadeId)
+        {
+            yield break;
+        }
+
+        SetAlpha(0f);
         yield return null;
+        ClearActiveFadeIfCurrent(fadeId);
     }
 
     public IEnumerator DoSmoothFadeIn(float duration)
     {
-        float elapsedTime = 0;
-        while (image.color.a < 1.0f)
+        int fadeId = BeginFade();
+        float startAlpha = image.color.a;
+        float elapsedTime = 0f;
+
+        while (fadeId == activeFadeId && image.color.a < 1.0f - AlphaEpsilon)
         {
-            float newAlpha = Mathf.Lerp(0, 1.0f, elapsedTime / duration);
-            image.color = new Color(image.color.r, image.color.g, image.color.b, newAlpha);
+            float t = duration <= 0f ? 1f : Mathf.Clamp01(elapsedTime / duration);
+            SetAlpha(Mathf.Lerp(startAlpha, 1.0f, t));
             elapsedTime += Time.deltaTime;
             yield return null;
         }
+
+        if (fadeId != activeFadeId)
+        {
+            yield break;
+        }
+
+        SetAlpha(1.0f);
         yield return null;
+        ClearActiveFadeIfCurrent(fadeId);
     }
 
     public void SteppedFadeOut(float step = SteppedFadeAlphaStep)
     {
-        StartCoroutine(DoSteppedFadeOut(step));
+        StartFade(DoSteppedFadeOut(step));
     }
 
     public void SteppedFadeIn(float step = SteppedFadeAlphaStep)
     {
-        StartCoroutine(DoSteppedFadeIn(step));
+        StartFade(DoSteppedFadeIn(step));
     }
 
     public IEnumerator DoSteppedFadeOut(float step = SteppedFadeAlphaStep)
     {
-        while (image.color.a > 0)
+        int fadeId = BeginFade();
+        float safeStep = Mathf.Max(step, AlphaEpsilon);
+
+        while (fadeId == activeFadeId && image.color.a > AlphaEpsilon)
         {
-            image.color = new Color(image.color.r, image.color.g, image.color.b, image.color.a - step);
+            float nextAlpha = Mathf.Clamp01(image.color.a - safeStep);
+            if (nextAlpha <= AlphaEpsilon)
+            {
+                nextAlpha = 0f;
+            }
+
+            SetAlpha(nextAlpha);
             yield return new WaitForSeconds(SteppedFadeStepDelay);
         }
+
+        if (fadeId != activeFadeId)
+        {
+            yield break;
+        }
+
+        SetAlpha(0f);
         yield return null;
+        ClearActiveFadeIfCurrent(fadeId);
     }
 
     public IEnumerator DoSteppedFadeIn(float step = SteppedFadeAlphaStep)
     {
-        while (image.color.a < 1f)
+        int fadeId = BeginFade();
+        float safeStep = Mathf.Max(step, AlphaEpsilon);
+
+        while (fadeId == activeFadeId && image.color.a < 1f - AlphaEpsilon)
         {
-            image.color = new Color(image.color.r, image.color.g, image.color.b, image.color.a + step);
+            float nextAlpha = Mathf.Clamp01(image.color.a + safeStep);
+            if (nextAlpha >= 1f - AlphaEpsilon)
+            {
+                nextAlpha = 1f;
+            }
+
+            SetAlpha(nextAlpha);
             yield return new WaitForSeconds(SteppedFadeStepDelay);
         }
+
+        if (fadeId != activeFadeId)
+        {
+            yield break;
+        }
+
+        SetAlpha(1f);
         yield return null;
+        ClearActiveFadeIfCurrent(fadeId);
+    }
+
+    private void StartFade(IEnumerator routine)
+    {
+        activeFade = StartCoroutine(routine);
+    }
+
+    private int BeginFade()
+    {
+        activeFadeId++;
+        if (activeFade != null)
+        {
+            StopCoroutine(activeFade);
+            activeFade = null;
+        }
+
+        return activeFadeId;
+    }
+
+    private void ClearActiveFadeIfCurrent(int fadeId)
+    {
+        if (fadeId == activeFadeId)
+        {
+            activeFade = null;
+        }
+    }
+
+    private void SetAlpha(float alpha)
+    {
+        Color color = image.color;
+        color.a = Mathf.Clamp01(alpha);
+        image.color = color;
     }
 }

@@ -59,14 +59,6 @@ MonoBehaviour:
   descriptionPanel: {fileID: 880001}
   descriptionText: {fileID: 870004}
   descriptionSpacing: -7
-  confirmPanel: {fileID: 0}
-  confirmText: {fileID: 0}
-  confirmOptions:
-  - {fileID: 0}
-  - {fileID: 0}
-  confirmCursor: {fileID: 0}
-  messagePanel: {fileID: 0}
-  messageText: {fileID: 0}
   cursorOffsetFromOptionLeft: 4
 --- !u!1 &820011
 GameObject:
@@ -750,7 +742,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -6}
-  m_SizeDelta: {x: -16, y: 28}
+  m_SizeDelta: {x: -20, y: 28}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &870003
 CanvasRenderer:

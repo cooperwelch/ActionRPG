@@ -18,6 +18,7 @@ public class Breakable : MonoBehaviour, IBreakable
     [SerializeField] private BreakableKind kind = BreakableKind.Standard;
     [SerializeField] private int hitsToBreak = 1;
     [SerializeField] private Sprite[] stageSprites;
+    [SerializeField] private float hitInvulnerabilityDuration = 0.35f;
 
     [Header("Drops")]
     [SerializeField] private DropEntry[] dropEntries;
@@ -32,6 +33,7 @@ public class Breakable : MonoBehaviour, IBreakable
 
     private SpriteRenderer spriteRenderer;
     private int hitsTaken;
+    private float invulnerableUntil;
     private bool isDestroyed;
 
     public BreakableKind Kind => kind;
@@ -48,12 +50,13 @@ public class Breakable : MonoBehaviour, IBreakable
 
     public void Hit(float damageDirection)
     {
-        if (isDestroyed)
+        if (isDestroyed || Time.time < invulnerableUntil)
         {
             return;
         }
 
         hitsTaken++;
+        invulnerableUntil = Time.time + hitInvulnerabilityDuration;
 
         if (hitsTaken >= hitsToBreak)
         {

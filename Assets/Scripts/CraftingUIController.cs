@@ -16,12 +16,20 @@ public class CraftingUIController : MonoBehaviour
     [SerializeField] private CraftingUIRecipeRow recipeRowPrefab;
     [SerializeField] private CraftingUIDoneButton doneButton;
     [SerializeField] private Image menuCursor;
+    [SerializeField] private GameObject descriptionPanel;
+    [SerializeField] private TMP_Text descriptionText;
+    [SerializeField] private float descriptionSpacing = -7f;
     [SerializeField] private float cursorOffsetFromOptionLeft = 6f;
+
+    private const string ArmorReinforcedMessage = "Armor reinforced.";
+    private const string ArmorRepairedMessage = "Armor repaired.";
 
     private readonly List<CraftingUIRecipeRow> recipeRows = new List<CraftingUIRecipeRow>();
     private readonly List<CraftingRecipe> activeRecipes = new List<CraftingRecipe>();
     private int selectedIndex;
     private Vector2 cursorSize = new Vector2(8f, 8f);
+    private RectTransform panelRect;
+    private RectTransform descriptionPanelRect;
     private float axisInputDelayDuration = 0.25f;
     private bool acceptingAxisInputUp = true;
     private bool acceptingAxisInputDown = true;
@@ -30,6 +38,16 @@ public class CraftingUIController : MonoBehaviour
 
     private void Awake()
     {
+        if (panelRoot != null)
+        {
+            panelRect = panelRoot.transform as RectTransform;
+        }
+
+        if (descriptionPanel != null)
+        {
+            descriptionPanelRect = descriptionPanel.transform as RectTransform;
+        }
+
         if (menuCursor != null && menuCursor.rectTransform.sizeDelta.x > 0f)
         {
             cursorSize = menuCursor.rectTransform.sizeDelta;
@@ -70,6 +88,11 @@ public class CraftingUIController : MonoBehaviour
             SharedDialogUI.Instance.Close();
         }
 
+        if (descriptionPanel != null)
+        {
+            descriptionPanel.SetActive(false);
+        }
+
         panelRoot.SetActive(false);
         GameplayUI.IsCraftingOpen = false;
         GameplayUI.NotifyClosed();
@@ -81,6 +104,11 @@ public class CraftingUIController : MonoBehaviour
         if (panelRoot != null)
         {
             panelRoot.SetActive(false);
+        }
+
+        if (descriptionPanel != null)
+        {
+            descriptionPanel.SetActive(false);
         }
 
         GameplayUI.IsCraftingOpen = false;
@@ -200,7 +228,38 @@ public class CraftingUIController : MonoBehaviour
         if (recipe.Execute())
         {
             RefreshSelection();
+            HandlePostCraftFeedback(recipe);
         }
+    }
+
+    private void HandlePostCraftFeedback(CraftingRecipe recipe)
+    {
+        if (recipe == null)
+        {
+            return;
+        }
+
+        bool isArmorCraft = recipe.effectType == CraftEffectType.CraftReinforcedArmor;
+        bool isArmorRepair = recipe.effectType == CraftEffectType.RepairReinforcedArmor;
+        if (!isArmorCraft && !isArmorRepair)
+        {
+            return;
+        }
+
+        SubzoneHUD hud = FindObjectOfType<SubzoneHUD>();
+        if (hud != null)
+        {
+            if (isArmorCraft)
+            {
+                hud.NotifyPlayerArmorCrafted();
+            }
+            else
+            {
+                hud.NotifyPlayerArmorRepaired();
+            }
+        }
+
+        ShowMessage(isArmorCraft ? ArmorReinforcedMessage : ArmorRepairedMessage);
     }
 
     private void ShowMessage(string message)
@@ -234,7 +293,44 @@ public class CraftingUIController : MonoBehaviour
             doneButton.SetSelected(IsDoneSelected());
         }
 
+        bool showDescription = !IsDoneSelected() && selectedIndex >= 0 && selectedIndex < activeRecipes.Count;
+        CraftingRecipe focusedRecipe = showDescription ? activeRecipes[selectedIndex] : null;
+
+        if (descriptionPanel != null)
+        {
+            descriptionPanel.SetActive(showDescription);
+            if (showDescription)
+            {
+                PositionDescriptionPanel();
+            }
+        }
+
+        if (descriptionText != null)
+        {
+            descriptionText.text = focusedRecipe != null ? focusedRecipe.GetDescription() : string.Empty;
+        }
+
         PositionCursor();
+    }
+
+    private void PositionDescriptionPanel()
+    {
+        if (panelRect == null || descriptionPanelRect == null)
+        {
+            return;
+        }
+
+        // Align with the crafting panel and sit just underneath it.
+        descriptionPanelRect.anchorMin = new Vector2(panelRect.anchorMax.x, panelRect.anchorMax.y);
+        descriptionPanelRect.anchorMax = new Vector2(panelRect.anchorMax.x, panelRect.anchorMax.y);
+        descriptionPanelRect.pivot = panelRect.pivot;
+
+        Vector2 size = descriptionPanelRect.sizeDelta;
+        size.x = panelRect.sizeDelta.x;
+        descriptionPanelRect.sizeDelta = size;
+
+        float underneathY = panelRect.anchoredPosition.y - panelRect.rect.height - descriptionSpacing;
+        descriptionPanelRect.anchoredPosition = new Vector2(panelRect.anchoredPosition.x, underneathY);
     }
 
     private void PositionCursor()

@@ -56,6 +56,8 @@ public class TreasureChest : MonoBehaviour
         if (isOpen || !IsPlayer(other)) return;
 
         playerInRange = other.transform;
+        if (!isActiveAndEnabled) return;
+
         StopAllCoroutines();
         StartCoroutine(ShowTooltip());
     }
@@ -65,6 +67,12 @@ public class TreasureChest : MonoBehaviour
         if (!IsPlayer(other)) return;
 
         playerInRange = null;
+        if (!isActiveAndEnabled)
+        {
+            HideTooltipImmediate();
+            return;
+        }
+
         StopAllCoroutines();
         StartCoroutine(HideTooltip());
     }
@@ -74,12 +82,7 @@ public class TreasureChest : MonoBehaviour
         if (isOpen || DialogueManager.IsConversationActive) return;
 
         StopAllCoroutines();
-        tooltipSpriteRenderer.color = new Color(
-            tooltipSpriteRenderer.color.r,
-            tooltipSpriteRenderer.color.g,
-            tooltipSpriteRenderer.color.b,
-            0
-        );
+        HideTooltipImmediate();
 
         GrantItem(player);
         PlayerStats.OpenTreasureChest(uniqueId);
@@ -131,6 +134,13 @@ public class TreasureChest : MonoBehaviour
         }
 
         spriteRenderer.material = new Material(Shader.Find("Sprites/Default"));
+
+        HideTooltipImmediate();
+    }
+
+    private void HideTooltipImmediate()
+    {
+        if (tooltipSpriteRenderer == null) return;
 
         tooltipSpriteRenderer.color = new Color(
             tooltipSpriteRenderer.color.r,

@@ -50,6 +50,8 @@ public class PlayerState
     public int defenseCapacity = 1;
     public int health = 6;
     public int healthCapacity = 6;
+    public int armor = 0;
+    public int armorCapacity = 0;
 
     // Fists are always acquired and are the default primary.
     public string meleeWeapon = MeleeController.UnarmedWeaponName;
@@ -59,6 +61,7 @@ public class PlayerState
     public List<AmmoEntry> secondaryWeaponAmmo = new List<AmmoEntry>();
 
     public int ore = 0;
+    public int obsidianOre = 0;
     public int denarius = 25;
     public List<string> keyItems = new List<string>();
     public int craftingHammerLevel = 1;
@@ -70,6 +73,7 @@ public class PlayerState
 
     public List<string> powerupDestroy = new List<string>();
     public List<string> openedTreasureChests = new List<string>();
+    public List<string> destroyedObsidianOreCaches = new List<string>();
     public List<string> overworldDestroyList = new List<string>();
 
     public static List<ItemDefinition> CreateEmptyInventory(int capacity)
@@ -92,12 +96,15 @@ public class PlayerState
             defenseCapacity = defenseCapacity,
             health = health,
             healthCapacity = healthCapacity,
+            armor = armor,
+            armorCapacity = armorCapacity,
             meleeWeapon = meleeWeapon,
             meleeWeapons = meleeWeapons != null ? new List<string>(meleeWeapons) : new List<string>(),
             secondaryWeapon = secondaryWeapon,
             secondaryWeapons = secondaryWeapons != null ? new List<string>(secondaryWeapons) : new List<string>(),
             secondaryWeaponAmmo = CloneAmmo(secondaryWeaponAmmo),
             ore = ore,
+            obsidianOre = obsidianOre,
             denarius = denarius,
             keyItems = keyItems != null ? new List<string>(keyItems) : new List<string>(),
             craftingHammerLevel = craftingHammerLevel,
@@ -106,6 +113,9 @@ public class PlayerState
             inventory = inventory != null ? new List<ItemDefinition>(inventory) : CreateEmptyInventory(inventoryCapacity),
             powerupDestroy = powerupDestroy != null ? new List<string>(powerupDestroy) : new List<string>(),
             openedTreasureChests = openedTreasureChests != null ? new List<string>(openedTreasureChests) : new List<string>(),
+            destroyedObsidianOreCaches = destroyedObsidianOreCaches != null
+                ? new List<string>(destroyedObsidianOreCaches)
+                : new List<string>(),
             overworldDestroyList = overworldDestroyList != null ? new List<string>(overworldDestroyList) : new List<string>(),
         };
 

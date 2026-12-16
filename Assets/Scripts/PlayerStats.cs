@@ -16,6 +16,8 @@ public static class PlayerStats
     public static int DefenseCapacity => S.defenseCapacity;
     public static int Health => S.health;
     public static int HealthCapacity => S.healthCapacity;
+    public static int Armor => S.armor;
+    public static int ArmorCapacity => S.armorCapacity;
     public static string MeleeWeapon => S.meleeWeapon;
     public static List<string> MeleeWeapons => S.meleeWeapons;
     public static string SecondaryWeapon => S.secondaryWeapon;
@@ -34,6 +36,7 @@ public static class PlayerStats
             && S.secondaryWeapons.Contains(weaponName);
     }
     public static int Ore => S.ore;
+    public static int ObsidianOre => S.obsidianOre;
     public static int Denarius => S.denarius;
     public static IReadOnlyList<string> KeyItems => S.keyItems;
     public static int CraftingHammerLevel => S.craftingHammerLevel;
@@ -111,6 +114,27 @@ public static class PlayerStats
         }
 
         S.ore += amount;
+    }
+
+    public static bool SpendObsidianOre(int amount)
+    {
+        if (amount <= 0 || S.obsidianOre < amount)
+        {
+            return false;
+        }
+
+        S.obsidianOre -= amount;
+        return true;
+    }
+
+    public static void AddObsidianOre(int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        S.obsidianOre += amount;
     }
 
     public static void AddDenarius(int amount)
@@ -288,6 +312,31 @@ public static class PlayerStats
         S.openedTreasureChests.Add(uniqueId);
     }
 
+    public static bool IsObsidianOreCacheDestroyed(string uniqueId)
+    {
+        EnsureDestroyedObsidianOreCaches();
+        return !string.IsNullOrEmpty(uniqueId) && S.destroyedObsidianOreCaches.Contains(uniqueId);
+    }
+
+    public static void MarkObsidianOreCacheDestroyed(string uniqueId)
+    {
+        EnsureDestroyedObsidianOreCaches();
+        if (string.IsNullOrEmpty(uniqueId) || S.destroyedObsidianOreCaches.Contains(uniqueId))
+        {
+            return;
+        }
+
+        S.destroyedObsidianOreCaches.Add(uniqueId);
+    }
+
+    private static void EnsureDestroyedObsidianOreCaches()
+    {
+        if (S.destroyedObsidianOreCaches == null)
+        {
+            S.destroyedObsidianOreCaches = new List<string>();
+        }
+    }
+
     public static void PickUpWeapon(string weaponSOPath, int attack)
     {
         EnsureMeleeWeapons();
@@ -411,9 +460,57 @@ public static class PlayerStats
         return null;
     }
 
-    public static void ApplyDamage(int amount)
+    public struct DamageApplication
     {
-        S.health = Mathf.Max(0, S.health - amount);
+        public int ArmorDamage;
+        public int HealthDamage;
+    }
+
+    /// <summary>
+    /// Depletes reinforced armor first, then base health. Overflow in a single hit can hit both.
+    /// </summary>
+    public static DamageApplication ApplyDamage(int amount)
+    {
+        DamageApplication result = new DamageApplication();
+        if (amount <= 0)
+        {
+            return result;
+        }
+
+        int remaining = amount;
+        int armorDamage = Mathf.Min(S.armor, remaining);
+        S.armor -= armorDamage;
+        remaining -= armorDamage;
+
+        int healthDamage = Mathf.Min(S.health, remaining);
+        S.health -= healthDamage;
+
+        result.ArmorDamage = armorDamage;
+        result.HealthDamage = healthDamage;
+        return result;
+    }
+
+    /// <summary>
+    /// Crafts one reinforced armor unit (costs already spent by caller).
+    /// Also fully repairs any previously depleted armor units.
+    /// </summary>
+    public static bool CraftReinforcedArmorUnit()
+    {
+        S.armorCapacity += 1;
+        S.armor = S.armorCapacity;
+        return true;
+    }
+
+    /// <summary>Repairs one depleted reinforced armor unit.</summary>
+    public static bool RepairReinforcedArmorUnit()
+    {
+        if (S.armorCapacity <= 0 || S.armor >= S.armorCapacity)
+        {
+            return false;
+        }
+
+        S.armor += 1;
+        return true;
     }
 
     public static void SetHealth(int amount)

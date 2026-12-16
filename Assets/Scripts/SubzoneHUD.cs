@@ -7,11 +7,13 @@ using UnityEngine.UI;
 public class SubzoneHUD : MonoBehaviour
 {
     [SerializeField] private HUDHealthMeter playerHealthMeter;
+    [SerializeField] private HUDArmorMeter playerArmorMeter;
     [SerializeField] private HUDHealthMeter bossHealthMeter;
     [SerializeField] private TMP_Text attackValueText;
     [SerializeField] private TMP_Text defenseValueText;
     [SerializeField] private TMP_Text ammoValueText;
     [SerializeField] private TMP_Text oreValueText;
+    [SerializeField] private TMP_Text obsidianOreValueText;
     [SerializeField] private TMP_Text denariusValueText;
     [SerializeField] private Image itemFrame;
     [SerializeField] private Image secondaryItemFrame;
@@ -53,6 +55,10 @@ public class SubzoneHUD : MonoBehaviour
         {
             oreValueText.ForceMeshUpdate();
         }
+        if (obsidianOreValueText != null)
+        {
+            obsidianOreValueText.ForceMeshUpdate();
+        }
         if (denariusValueText != null)
         {
             denariusValueText.ForceMeshUpdate();
@@ -72,6 +78,10 @@ public class SubzoneHUD : MonoBehaviour
         if (oreValueText != null)
         {
             LayoutRebuilder.ForceRebuildLayoutImmediate(oreValueText.transform.parent as RectTransform);
+        }
+        if (obsidianOreValueText != null)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(obsidianOreValueText.transform.parent as RectTransform);
         }
         if (denariusValueText != null)
         {
@@ -108,6 +118,11 @@ public class SubzoneHUD : MonoBehaviour
         if (oreValueText != null)
         {
             oreValueText.text = PlayerStats.Ore.ToString("D2");
+        }
+
+        if (obsidianOreValueText != null)
+        {
+            obsidianOreValueText.text = PlayerStats.ObsidianOre.ToString("D2");
         }
 
         if (denariusValueText != null)
@@ -171,14 +186,50 @@ public class SubzoneHUD : MonoBehaviour
         {
             playerHealthMeter.RefreshFromPlayerStats();
         }
+
+        RefreshPlayerArmorMeter();
+    }
+
+    public void RefreshPlayerArmorMeter()
+    {
+        if (playerArmorMeter != null)
+        {
+            playerArmorMeter.RefreshFromPlayerStats();
+        }
+    }
+
+    public void NotifyPlayerArmorCrafted()
+    {
+        if (playerArmorMeter != null)
+        {
+            playerArmorMeter.RefreshAfterCraft();
+        }
+    }
+
+    public void NotifyPlayerArmorRepaired()
+    {
+        if (playerArmorMeter != null)
+        {
+            playerArmorMeter.RefreshAfterRepair();
+        }
+    }
+
+    public void ReducePlayerVitalsMeters(int armorAmount, int healthAmount)
+    {
+        if (playerArmorMeter != null && armorAmount > 0)
+        {
+            playerArmorMeter.Decrement(armorAmount);
+        }
+
+        if (playerHealthMeter != null && healthAmount > 0)
+        {
+            playerHealthMeter.Decrement(healthAmount);
+        }
     }
 
     public void ReducePlayerHealthMeter(int amount)
     {
-        if (playerHealthMeter != null)
-        {
-            playerHealthMeter.Decrement(amount);
-        }
+        ReducePlayerVitalsMeters(0, amount);
     }
 
     public void IncreasePlayerHealthMeter(int amount)
@@ -186,6 +237,14 @@ public class SubzoneHUD : MonoBehaviour
         if (playerHealthMeter != null && amount > 0)
         {
             playerHealthMeter.Increment(amount);
+        }
+    }
+
+    public void IncreasePlayerArmorMeter(int amount)
+    {
+        if (playerArmorMeter != null && amount > 0)
+        {
+            playerArmorMeter.Increment(amount);
         }
     }
 

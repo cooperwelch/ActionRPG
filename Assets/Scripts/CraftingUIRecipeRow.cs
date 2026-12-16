@@ -9,6 +9,7 @@ public class CraftingUIRecipeRow : MonoBehaviour
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text costText;
     [SerializeField] private Image oreIconImage;
+    [SerializeField] private Image obsidianOreIconImage;
     [SerializeField] private Image lockIconImage;
     [SerializeField] private GameObject costGroup;
     [SerializeField] private Sprite unselectedBackgroundSprite;
@@ -41,7 +42,7 @@ public class CraftingUIRecipeRow : MonoBehaviour
             titleText.color = unavailableColor;
             SetItemIcon(recipe.lockedIcon != null ? recipe.lockedIcon : recipe.icon);
             costGroup.SetActive(true);
-            oreIconImage.gameObject.SetActive(false);
+            SetCostCurrencyIcons(showOre: false, showObsidian: false);
             costText.gameObject.SetActive(false);
             lockIconImage.gameObject.SetActive(true);
             return;
@@ -51,18 +52,32 @@ public class CraftingUIRecipeRow : MonoBehaviour
         titleText.color = Color.white;
         SetItemIcon(recipe.icon);
         costGroup.SetActive(true);
-        oreIconImage.gameObject.SetActive(true);
+        bool usesObsidian = recipe.UsesObsidianCurrency;
+        SetCostCurrencyIcons(showOre: !usesObsidian, showObsidian: usesObsidian);
         costText.gameObject.SetActive(true);
         lockIconImage.gameObject.SetActive(false);
-        costText.text = $"{recipe.oreCost:D2}";
+        costText.text = $"{recipe.DisplayCost:D2}";
 
-        if (recipe.IsAtMaxAmmo())
+        if (recipe.IsAtMaxAmmo() || recipe.IsArmorFullyRepaired())
         {
             costText.color = unavailableColor;
         }
         else
         {
             costText.color = recipe.CanAfford() ? normalCostColor : insufficientCostColor;
+        }
+    }
+
+    private void SetCostCurrencyIcons(bool showOre, bool showObsidian)
+    {
+        if (oreIconImage != null)
+        {
+            oreIconImage.gameObject.SetActive(showOre);
+        }
+
+        if (obsidianOreIconImage != null)
+        {
+            obsidianOreIconImage.gameObject.SetActive(showObsidian);
         }
     }
 

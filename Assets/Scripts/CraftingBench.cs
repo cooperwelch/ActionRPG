@@ -36,6 +36,8 @@ public class CraftingBench : MonoBehaviour
         if (!IsPlayer(other)) return;
 
         playerInRange = other.transform;
+        if (!isActiveAndEnabled) return;
+
         StopAllCoroutines();
         StartCoroutine(ShowTooltip());
     }
@@ -45,6 +47,12 @@ public class CraftingBench : MonoBehaviour
         if (!IsPlayer(other)) return;
 
         playerInRange = null;
+        if (!isActiveAndEnabled)
+        {
+            HideTooltipImmediate();
+            return;
+        }
+
         StopAllCoroutines();
         StartCoroutine(HideTooltip());
     }
@@ -54,15 +62,7 @@ public class CraftingBench : MonoBehaviour
         if (DialogueManager.IsConversationActive || GameplayUI.IsBlocking) return;
 
         StopAllCoroutines();
-        if (tooltipSpriteRenderer != null)
-        {
-            tooltipSpriteRenderer.color = new Color(
-                tooltipSpriteRenderer.color.r,
-                tooltipSpriteRenderer.color.g,
-                tooltipSpriteRenderer.color.b,
-                0
-            );
-        }
+        HideTooltipImmediate();
 
         if (!PlayerStats.HasCraftingHammer)
         {
@@ -78,6 +78,18 @@ public class CraftingBench : MonoBehaviour
         {
             craftingUIController.Open();
         }
+    }
+
+    private void HideTooltipImmediate()
+    {
+        if (tooltipSpriteRenderer == null) return;
+
+        tooltipSpriteRenderer.color = new Color(
+            tooltipSpriteRenderer.color.r,
+            tooltipSpriteRenderer.color.g,
+            tooltipSpriteRenderer.color.b,
+            0
+        );
     }
 
     private static bool IsPlayer(Collider2D other)

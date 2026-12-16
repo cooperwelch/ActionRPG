@@ -846,7 +846,6 @@ MonoBehaviour:
   finalSizeDeltaX: -171
   startSizeDeltaX: -400
   showTriggerName: Show
-  startStateName: Start
   settleFrames: 1
 --- !u!1 &114694
 GameObject:
@@ -4618,8 +4617,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Padding:
-    m_Left: 0
-    m_Right: 0
+    m_Left: 16
+    m_Right: 16
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 1

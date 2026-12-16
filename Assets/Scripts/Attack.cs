@@ -262,9 +262,9 @@ public class Attack : MonoBehaviour, IDamageable
 		isDamaged = true;
 		BeginInvulnerability();
 
-		subzoneHUD.ReducePlayerHealthMeter(damage);
+		PlayerStats.DamageApplication damageResult = PlayerStats.ApplyDamage(damage);
+		subzoneHUD.ReducePlayerVitalsMeters(damageResult.ArmorDamage, damageResult.HealthDamage);
 		audioManager.PlayDamage();
-		PlayerStats.ApplyDamage(damage);
 
 		if (spriteFlash != null)
 		{

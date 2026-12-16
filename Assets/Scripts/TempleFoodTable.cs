@@ -43,6 +43,11 @@ public class TempleFoodTable : MonoBehaviour
         }
 
         playerInRange = other.transform;
+        if (!isActiveAndEnabled)
+        {
+            return;
+        }
+
         StopAllCoroutines();
         StartCoroutine(ShowTooltip());
     }
@@ -55,6 +60,12 @@ public class TempleFoodTable : MonoBehaviour
         }
 
         playerInRange = null;
+        if (!isActiveAndEnabled)
+        {
+            HideTooltipImmediate();
+            return;
+        }
+
         StopAllCoroutines();
         StartCoroutine(HideTooltip());
     }
