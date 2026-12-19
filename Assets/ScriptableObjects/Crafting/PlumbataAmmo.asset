@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbc8da85f0ff46a0b1b7195107dffd65, type: 3}
   m_Name: PlumbataAmmo
   m_EditorClassIdentifier: 
-  displayName: x 01
+  displayName: Plumbata
   lockedDisplayName: ???
-  description: Craft 1 plumbata.
+  description: Craft additional plumbata.
   lockedDescription: 'This crafting item is not yet available.
 
 '

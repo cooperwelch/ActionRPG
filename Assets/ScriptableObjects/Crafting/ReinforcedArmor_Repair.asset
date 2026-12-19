@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Repair Armor
   lockedDisplayName: Repair Armor
   description: Repair a unit of damaged armor.
-  lockedDescription: Requires reinforced armor.
+  lockedDescription: Repair a unit of damaged armor.
   icon: {fileID: 21300000, guid: fc8ced40a5cfb4905abc09078b33a807, type: 3}
   lockedIcon: {fileID: 21300000, guid: ddd17bafc55ed4b568db33789ca48999, type: 3}
   hammerLevelRequired: 1
