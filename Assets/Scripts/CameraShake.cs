@@ -43,6 +43,24 @@ public class CameraShake : MonoBehaviour
         StartCoroutine(ShakeCameraCoroutine());
     }
 
+    public void StopShake()
+    {
+        StopAllCoroutines();
+        ShakeElapsedTime = 0f;
+        ShakeDuration = 0f;
+
+        if (virtualCameraNoise == null && VirtualCamera != null)
+        {
+            virtualCameraNoise = VirtualCamera.GetCinemachineComponent<Cinemachine.CinemachineBasicMultiChannelPerlin>();
+        }
+
+        if (virtualCameraNoise != null)
+        {
+            virtualCameraNoise.m_AmplitudeGain = 0;
+            virtualCameraNoise.m_FrequencyGain = 0;
+        }
+    }
+
     public IEnumerator ShakeCameraCoroutine()
     {
         // If the Cinemachine componet is not set, avoid update

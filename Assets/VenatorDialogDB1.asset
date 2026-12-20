@@ -2398,7 +2398,7 @@ MonoBehaviour:
         type: 0
         typeString: CustomFieldType_Text
       - title: Dialogue Text
-        value: Fate seems determined to keep me from my home.
+        value: Fate seems determined to keep me from home.
         type: 0
         typeString: CustomFieldType_Text
       - title: Sequence
@@ -2427,7 +2427,7 @@ MonoBehaviour:
       canvasRect:
         serializedVersion: 2
         x: 758.0129
-        y: 454.37396
+        y: 466.49066
         width: 160
         height: 30
     - id: 8
@@ -2453,7 +2453,7 @@ MonoBehaviour:
         type: 0
         typeString: CustomFieldType_Text
       - title: Dialogue Text
-        value: But maybe there's a reason for all of this...
+        value: But at least I'm alive. Maybe there's a reason for all of this...
         type: 0
         typeString: CustomFieldType_Text
       - title: Sequence
@@ -2481,7 +2481,7 @@ MonoBehaviour:
           m_Calls: []
       canvasRect:
         serializedVersion: 2
-        x: 759.9467
+        x: 757.5234
         y: 572.299
         width: 160
         height: 30

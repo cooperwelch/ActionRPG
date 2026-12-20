@@ -66,8 +66,20 @@ public class SeaSerpentBossAttackController : MonoBehaviour
 
         bool fromLeft = UnityEngine.Random.value < 0.5f;
         Transform anchor = fromLeft ? spitLeftAnchor : spitRightAnchor;
+        // Face the ship: from the left side look right, from the right side look left.
+        bool faceLeft = !fromLeft;
 
-        boss.Motor.MoveTo(anchor.position);
+        boss.Motor.MoveToEased(anchor.position);
+
+        if (!boss.AnimatorBridge.IsSideFacing)
+        {
+            boss.AnimatorBridge.PlayTurnSide(faceLeft);
+
+            while (!boss.AnimatorBridge.IsTurnSideFinished())
+            {
+                yield return null;
+            }
+        }
 
         while (!boss.Motor.IsAtTarget())
         {
@@ -76,8 +88,7 @@ public class SeaSerpentBossAttackController : MonoBehaviour
 
         yield return new WaitForSeconds(spitWindupDelay);
 
-        // Face the ship: from the left side look right, from the right side look left.
-        boss.AnimatorBridge.PlaySpit(faceLeft: !fromLeft);
+        boss.AnimatorBridge.PlaySpit(faceLeft);
 
         while (!boss.AnimatorBridge.HasSpitFired())
         {
@@ -148,6 +159,15 @@ public class SeaSerpentBossAttackController : MonoBehaviour
     private IEnumerator BiteRoutine(Action onComplete)
     {
         attackRunning = true;
+
+        if (boss.AnimatorBridge.IsSideFacing)
+        {
+            boss.AnimatorBridge.PlayTurnFront();
+            while (!boss.AnimatorBridge.IsTurnFrontFinished())
+            {
+                yield return null;
+            }
+        }
 
         Vector3 bitePosition = GetBitePosition();
 

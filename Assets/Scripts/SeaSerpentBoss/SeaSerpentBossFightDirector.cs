@@ -60,7 +60,12 @@ public class SeaSerpentBossFightDirector : MonoBehaviour
 
         boss.Motor.SetBasePosition(boss.transform.position);
 
-        bossHealthBarUI.FillMeter();
+        boss.AnimatorBridge.PlayRoar();
+
+        if (bossHealthBarUI != null)
+            bossHealthBarUI.FillMeter();
+
+        yield return new WaitUntil(() => boss.AnimatorBridge.IsRoarFinished());
 
         if (delayAfterLanding > 0f)
             yield return new WaitForSeconds(delayAfterLanding);

@@ -21,12 +21,11 @@ public class IntroCutsceneSeq : MonoBehaviour
 
     void Update()
     {
-        // when the ship comes to a complete stop, do another camera shake and play the serpeant appearance animation
+        // When the ship comes to a complete stop, start the serpent rise.
         if(shipMovement.speed == 0)
         {
             if (!hasSerpentAppeared) {
                 hasSerpentAppeared = true;
-                camShake.ShakeCamera(3.0f, 2f);
                 bossDirector.StartFight();
             }
         }

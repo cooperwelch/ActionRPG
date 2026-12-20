@@ -24,6 +24,8 @@ public class SeaSerpentBossController : MonoBehaviour
     private ISeaSerpentBossState currentState;
 
     private bool isRunning = false;
+    private bool acidAvailable = true;
+    private Vector3 centerPosition;
 
     public SeaSerpentBossMotor Motor => motor;
     public SeaSerpentBossAttackController Attacks => attacks;
@@ -34,6 +36,8 @@ public class SeaSerpentBossController : MonoBehaviour
     public Transform RightAnchor => rightAnchor;
     public float IdleDuration => idleDuration;
     public float SpitChance => spitChance;
+    public bool AcidAvailable => acidAvailable;
+    public Vector3 CenterPosition => centerPosition;
 
     private void Awake()
     {
@@ -73,8 +77,20 @@ public class SeaSerpentBossController : MonoBehaviour
 
         isRunning = true;
         health.IsVulnerable = true;
+        acidAvailable = true;
+        centerPosition = transform.position;
 
         ChangeState(new SeaSerpentBossIdleState(this));
+    }
+
+    public void MarkAcidUsed()
+    {
+        acidAvailable = false;
+    }
+
+    public void MarkBiteCompleted()
+    {
+        acidAvailable = true;
     }
 
     public void ChangeState(ISeaSerpentBossState newState)
@@ -104,6 +120,7 @@ public class SeaSerpentBossIdleState : ISeaSerpentBossState
 {
     private readonly SeaSerpentBossController boss;
     private float timer;
+    private bool waitingForFrontTurn;
 
     public SeaSerpentBossIdleState(SeaSerpentBossController boss)
     {
@@ -112,19 +129,33 @@ public class SeaSerpentBossIdleState : ISeaSerpentBossState
 
     public void Enter()
     {
-        timer = boss.IdleDuration;
-        boss.Motor.StartIdle();
-
         Debug.Log("Boss: Idle");
+
+        if (boss.AnimatorBridge.IsSideFacing)
+        {
+            waitingForFrontTurn = true;
+            boss.AnimatorBridge.PlayTurnFront();
+            return;
+        }
+
+        BeginIdle();
     }
 
     public void Tick()
     {
+        if (waitingForFrontTurn)
+        {
+            if (!boss.AnimatorBridge.IsTurnFrontFinished()) return;
+
+            waitingForFrontTurn = false;
+            BeginIdle();
+        }
+
         timer -= Time.deltaTime;
 
         if (timer <= 0f)
         {
-            if (Random.value < boss.SpitChance)
+            if (boss.AcidAvailable && Random.value < boss.SpitChance)
             {
                 boss.ChangeState(new SeaSerpentBossSpitState(boss));
                 return;
@@ -133,6 +164,12 @@ public class SeaSerpentBossIdleState : ISeaSerpentBossState
             Vector3 target = boss.GetRandomSideTarget();
             boss.ChangeState(new SeaSerpentBossMoveState(boss, target));
         }
+    }
+
+    private void BeginIdle()
+    {
+        timer = boss.IdleDuration;
+        boss.Motor.StartIdle();
     }
 
     public void Exit()
@@ -148,6 +185,7 @@ public class SeaSerpentBossMoveState : ISeaSerpentBossState
 
     private float delayTimer = 0.5f;
     private bool hasArrived;
+    private bool waitingForFrontTurn;
 
     public SeaSerpentBossMoveState(SeaSerpentBossController boss, Vector3 target)
     {
@@ -157,15 +195,31 @@ public class SeaSerpentBossMoveState : ISeaSerpentBossState
 
     public void Enter()
     {
-        boss.Motor.MoveTo(target);
         delayTimer = 0.5f;
         hasArrived = false;
 
         Debug.Log("Boss: Move");
+
+        if (boss.AnimatorBridge.IsSideFacing)
+        {
+            waitingForFrontTurn = true;
+            boss.AnimatorBridge.PlayTurnFront();
+            return;
+        }
+
+        boss.Motor.MoveTo(target);
     }
 
     public void Tick()
     {
+        if (waitingForFrontTurn)
+        {
+            if (!boss.AnimatorBridge.IsTurnFrontFinished()) return;
+
+            waitingForFrontTurn = false;
+            boss.Motor.MoveTo(target);
+        }
+
         if (!hasArrived)
         {
             if (boss.Motor.IsAtTarget())
@@ -221,6 +275,7 @@ public class SeaSerpentBossAttackState : ISeaSerpentBossState
 
     private void OnAttackComplete()
     {
+        boss.MarkBiteCompleted();
         finished = true;
     }
 }
@@ -239,6 +294,7 @@ public class SeaSerpentBossSpitState : ISeaSerpentBossState
     public void Enter()
     {
         finished = false;
+        boss.MarkAcidUsed();
         boss.Attacks.StartSpitAttack(OnAttackComplete);
         Debug.Log("Boss: Spit Attack");
     }
@@ -247,7 +303,7 @@ public class SeaSerpentBossSpitState : ISeaSerpentBossState
     {
         if (finished)
         {
-            boss.ChangeState(new SeaSerpentBossIdleState(boss));
+            boss.ChangeState(new SeaSerpentBossSpitRecoverState(boss));
         }
     }
 
@@ -259,6 +315,60 @@ public class SeaSerpentBossSpitState : ISeaSerpentBossState
     private void OnAttackComplete()
     {
         finished = true;
+    }
+}
+
+// Holds side idle after a spit, then turns front while returning to the boat center.
+public class SeaSerpentBossSpitRecoverState : ISeaSerpentBossState
+{
+    private readonly SeaSerpentBossController boss;
+    private float holdTimer;
+    private bool holding;
+    private bool returning;
+
+    public SeaSerpentBossSpitRecoverState(SeaSerpentBossController boss)
+    {
+        this.boss = boss;
+    }
+
+    public void Enter()
+    {
+        holding = false;
+        returning = false;
+        holdTimer = boss.IdleDuration;
+        Debug.Log("Boss: Spit Recover");
+    }
+
+    public void Tick()
+    {
+        if (!holding && !returning)
+        {
+            if (!boss.AnimatorBridge.IsInSideIdle()) return;
+
+            holding = true;
+            return;
+        }
+
+        if (holding)
+        {
+            holdTimer -= Time.deltaTime;
+            if (holdTimer > 0f) return;
+
+            holding = false;
+            returning = true;
+            boss.AnimatorBridge.PlayTurnFront();
+            boss.Motor.MoveToEased(boss.CenterPosition);
+            return;
+        }
+
+        if (!boss.Motor.IsAtTarget()) return;
+        if (!boss.AnimatorBridge.IsTurnFrontFinished()) return;
+
+        boss.ChangeState(new SeaSerpentBossIdleState(boss));
+    }
+
+    public void Exit()
+    {
     }
 }
 
