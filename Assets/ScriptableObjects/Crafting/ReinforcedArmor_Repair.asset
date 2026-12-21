@@ -22,11 +22,11 @@ MonoBehaviour:
   currencyType: 0
   oreCost: 20
   obsidianCost: 0
-  unavailableMessage: No reinforced armor to repair.
+  unavailableMessage: No armor to repair.
   unaffordableMessage: Not enough ore.
   unaffordableObsidianMessage: Not enough obsidian ore.
   maxAmmoMessage: Already at max ammo.
-  armorFullyRepairedMessage: No reinforced armor to repair.
+  armorFullyRepairedMessage: No armor to repair.
   requirements:
   - type: 1
     secondaryWeapon: {fileID: 0}

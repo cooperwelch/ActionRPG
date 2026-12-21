@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Reinforce Armor
   lockedDisplayName: Reinforce Armor
-  description: Add a unit of reinforced armor.
+  description: Add a unit of armor on top of base health.
   lockedDescription: This crafting item is not yet available.
   icon: {fileID: 21300000, guid: b3101208a0a1c42758c571c6cad8ea7c, type: 3}
   lockedIcon: {fileID: 21300000, guid: b3101208a0a1c42758c571c6cad8ea7c, type: 3}
