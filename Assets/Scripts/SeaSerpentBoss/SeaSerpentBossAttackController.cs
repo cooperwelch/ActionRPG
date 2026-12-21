@@ -51,6 +51,7 @@ public class SeaSerpentBossAttackController : MonoBehaviour
 
         attackRunning = false;
         boss.AnimatorBridge.SetBiteHitboxActive(false);
+        boss.AnimatorBridge.ResetBitePose();
     }
 
     public void StartSpitAttack(Action onComplete)

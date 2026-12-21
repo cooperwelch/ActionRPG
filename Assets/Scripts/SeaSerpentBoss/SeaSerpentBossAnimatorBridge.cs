@@ -15,6 +15,21 @@ public class SeaSerpentBossAnimatorBridge : MonoBehaviour
     [Tooltip("Mouth position for the side-facing spit sprites, placed for facing RIGHT. Mirrored when facing left.")]
     [SerializeField] private Transform spitOrigin;
 
+    [Header("Bite Pose")]
+    [Tooltip("Ship whose bob and tilt pause while the bite is latched.")]
+    [SerializeField] private Transform ship;
+
+    [Header("Bite Camera Shake")]
+    [SerializeField] private float biteShakeDuration = 0.5f;
+    [SerializeField] private float biteShakeAmplitude = 1.7f;
+
+    [Header("Bite Marks")]
+    [SerializeField] private GameObject[] biteMarksPrefabs;
+
+    [Header("Bite Wood Chunks")]
+    [SerializeField] private GameObject biteWoodChunksPrefab;
+    [SerializeField] private float biteWoodChunksYOffset = 0f;
+
     private bool biteFinished;
     private bool spitFired;
     private bool spitFinished;
@@ -26,6 +41,7 @@ public class SeaSerpentBossAnimatorBridge : MonoBehaviour
     private bool facingLeft;
     private int sortingOrder;
     private Vector3 spitOriginLocal;
+    private IntroShipMovement shipMovement;
 
     public Vector3 SpitOriginPosition => spitOrigin != null ? spitOrigin.position : transform.position;
     public bool IsSideFacing => sideFacing;
@@ -52,7 +68,14 @@ public class SeaSerpentBossAnimatorBridge : MonoBehaviour
         }
         if (spitOrigin != null) spitOriginLocal = spitOrigin.localPosition;
 
+        if (ship != null) shipMovement = ship.GetComponent<IntroShipMovement>();
+
         ResolveBodyReferences();
+    }
+
+    private void OnDisable()
+    {
+        ResumeShipMotion();
     }
 
     public void PlayTurnSide(bool faceLeft)
@@ -205,6 +228,7 @@ public class SeaSerpentBossAnimatorBridge : MonoBehaviour
     {
         biteFinished = false;
         head.sortingOrder = 12;
+        ResumeShipMotion();
         animator.SetTrigger("Bite");
     }
 
@@ -214,15 +238,35 @@ public class SeaSerpentBossAnimatorBridge : MonoBehaviour
     }
 
     // Animation event (seaserpent_bite): head starts lunging down.
-    public void BiteHitboxOn()
+    public void BiteDescend()
     {
         SetBiteHitboxActive(true);
     }
 
+    // Animation event (seaserpent_bite): head has reached the bottom of the bite.
+    public void BiteLatched()
+    {
+        PauseShipMotion();
+        SpawnBiteMarks();
+        SpawnBiteWoodChunks();
+
+        if (cameraShake != null)
+        {
+            cameraShake.ShakeCamera(biteShakeDuration, biteShakeAmplitude);
+        }
+    }
+
     // Animation event (seaserpent_bite): head starts pulling back up.
-    public void BiteHitboxOff()
+    public void BiteRelease()
     {
         SetBiteHitboxActive(false);
+        ResumeShipMotion();
+    }
+
+    // Animation event (seaserpent_bite): head has returned to its resting pose.
+    public void BiteReleaseComplete()
+    {
+        ResetBitePose();
     }
 
     public void SetBiteHitboxActive(bool active)
@@ -230,10 +274,79 @@ public class SeaSerpentBossAnimatorBridge : MonoBehaviour
         if (biteHitbox != null) biteHitbox.SetActive(active);
     }
 
+    public void ResetBitePose()
+    {
+        ResumeShipMotion();
+    }
+
     public void OnBiteEnd()
     {
         SetBiteHitboxActive(false);
+        ResetBitePose();
         StartCoroutine(Complete());
+    }
+
+    private void SpawnBiteMarks()
+    {
+        if (ship == null) return;
+
+        GameObject biteMarksPrefab = PickBiteMarksPrefab();
+        if (biteMarksPrefab == null) return;
+
+        GameObject biteMarks = Instantiate(biteMarksPrefab, ship);
+        biteMarks.transform.position = transform.position;
+        biteMarks.transform.localRotation = Quaternion.identity;
+    }
+
+    private GameObject PickBiteMarksPrefab()
+    {
+        if (biteMarksPrefabs == null || biteMarksPrefabs.Length == 0) return null;
+
+        int validCount = 0;
+        for (int i = 0; i < biteMarksPrefabs.Length; i++)
+        {
+            if (biteMarksPrefabs[i] != null) validCount++;
+        }
+
+        if (validCount == 0) return null;
+
+        int pick = Random.Range(0, validCount);
+        for (int i = 0; i < biteMarksPrefabs.Length; i++)
+        {
+            if (biteMarksPrefabs[i] == null) continue;
+            if (pick == 0) return biteMarksPrefabs[i];
+            pick--;
+        }
+
+        return null;
+    }
+
+    private void SpawnBiteWoodChunks()
+    {
+        if (biteWoodChunksPrefab == null) return;
+
+        Vector3 spawnPosition = transform.position + new Vector3(0f, biteWoodChunksYOffset, 0f);
+        GameObject woodChunks = Instantiate(biteWoodChunksPrefab, spawnPosition, Quaternion.identity);
+        ParticleSystem particles = woodChunks.GetComponent<ParticleSystem>();
+        if (particles == null)
+        {
+            Destroy(woodChunks);
+            return;
+        }
+
+        particles.Play();
+        float lifetime = particles.main.startLifetime.constantMax;
+        Destroy(woodChunks, particles.main.duration + lifetime);
+    }
+
+    private void PauseShipMotion()
+    {
+        if (shipMovement != null) shipMovement.PauseBobAndTilt();
+    }
+
+    private void ResumeShipMotion()
+    {
+        if (shipMovement != null) shipMovement.ResumeBobAndTilt();
     }
 
     private IEnumerator Complete()

@@ -385,6 +385,7 @@ public class SeaSerpentBossDeadState : ISeaSerpentBossState
     {
         boss.Motor.StopIdle();
         boss.AnimatorBridge.SetBiteHitboxActive(false);
+        boss.AnimatorBridge.ResetBitePose();
         Debug.Log("Boss: Dead");
     }
 

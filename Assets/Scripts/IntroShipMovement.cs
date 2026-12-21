@@ -12,6 +12,9 @@ public class IntroShipMovement : MonoBehaviour
     Quaternion endRot = Quaternion.Euler(0, 0, 4.0f);
 
     private Vector3 startPosition;
+    private float waveTimeOffset;
+    private float frozenWaveTime;
+    private bool bobTiltPaused;
 
     void Start()
     {
@@ -20,8 +23,20 @@ public class IntroShipMovement : MonoBehaviour
 
     void Update()
     {
-        float rawHeightValue = Mathf.Sin(Time.time * floatSpeed) * floatHeight; // this produces a range of values from -floatHeight to floatHeight
-        float rotationWave = Mathf.Sin(Time.time * floatSpeed + 1.8f); // phase-shifted sine in the -1 to 1 range, so rotation is delayed from the ship's y position
+        if (bobTiltPaused)
+        {
+            // Hold the latched Y and tilt. Horizontal travel can still continue.
+            transform.position = new Vector3(
+                transform.position.x + (Time.deltaTime * speed),
+                transform.position.y,
+                transform.position.z
+            );
+            return;
+        }
+
+        float waveTime = Time.time - waveTimeOffset;
+        float rawHeightValue = Mathf.Sin(waveTime * floatSpeed) * floatHeight; // this produces a range of values from -floatHeight to floatHeight
+        float rotationWave = Mathf.Sin(waveTime * floatSpeed + 1.8f); // phase-shifted sine in the -1 to 1 range, so rotation is delayed from the ship's y position
 
         float newY = startPosition.y + rawHeightValue; // this is setting the value for the y position of the ship
 
@@ -31,6 +46,23 @@ public class IntroShipMovement : MonoBehaviour
         transform.rotation = Quaternion.Lerp(startRot, endRot, scaledRotationValue); // this is setting the rotation of the ship
 
         transform.position = new Vector3(transform.position.x + (Time.deltaTime * speed), newY, transform.position.z); // finally, this line sets the ship's position and moves it to the right
+    }
+
+    public void PauseBobAndTilt()
+    {
+        if (bobTiltPaused) return;
+
+        frozenWaveTime = Time.time - waveTimeOffset;
+        bobTiltPaused = true;
+    }
+
+    public void ResumeBobAndTilt()
+    {
+        if (!bobTiltPaused) return;
+
+        // Continue the wave from the frozen phase so the ship does not jump on resume.
+        waveTimeOffset = Time.time - frozenWaveTime;
+        bobTiltPaused = false;
     }
 
     public IEnumerator SlowDownShip(float duration)
