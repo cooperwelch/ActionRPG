@@ -6,7 +6,7 @@ public class SeaSerpentBossFightDirector : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private SeaSerpentBossController boss;
-    [SerializeField] private HUDHealthMeter bossHealthBarUI;
+    [SerializeField] private SubzoneHUD subzoneHUD;
 
     [Header("Intro Movement")]
     [SerializeField] private Transform bossStartPosition;
@@ -37,9 +37,9 @@ public class SeaSerpentBossFightDirector : MonoBehaviour
 
     private void HandleBossHealthChanged(int current, int max)
     {
-        if (bossHealthBarUI != null)
+        if (subzoneHUD != null)
         {
-            bossHealthBarUI.SetHealth(current);
+            subzoneHUD.SetBossHealthMeter(current);
         }
     }
 
@@ -62,8 +62,8 @@ public class SeaSerpentBossFightDirector : MonoBehaviour
 
         boss.AnimatorBridge.PlayRoar();
 
-        if (bossHealthBarUI != null)
-            bossHealthBarUI.FillMeter();
+        if (subzoneHUD != null)
+            subzoneHUD.ShowBossHealthBar(boss.Health.MaxHealth);
 
         yield return new WaitUntil(() => boss.AnimatorBridge.IsRoarFinished());
 

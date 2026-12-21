@@ -8,7 +8,7 @@ public class SubzoneHUD : MonoBehaviour
 {
     [SerializeField] private HUDHealthMeter playerHealthMeter;
     [SerializeField] private HUDArmorMeter playerArmorMeter;
-    [SerializeField] private HUDHealthMeter bossHealthMeter;
+    [SerializeField] private BossHealthBar bossHealthBar;
     [SerializeField] private TMP_Text attackValueText;
     [SerializeField] private TMP_Text defenseValueText;
     [SerializeField] private TMP_Text ammoValueText;
@@ -164,11 +164,27 @@ public class SubzoneHUD : MonoBehaviour
         return PlayerStats.GetSecondaryWeaponAmmo(PlayerStats.SecondaryWeapon);
     }
 
-    public void FillBossHealthMeter()
+    public void ShowBossHealthBar(int maxHealth)
     {
-        if (bossHealthMeter != null)
+        if (bossHealthBar != null)
         {
-            bossHealthMeter.FillMeter();
+            bossHealthBar.Show(maxHealth);
+        }
+    }
+
+    public void HideBossHealthBar()
+    {
+        if (bossHealthBar != null)
+        {
+            bossHealthBar.Hide();
+        }
+    }
+
+    public void SetBossHealthMeter(int health)
+    {
+        if (bossHealthBar != null)
+        {
+            bossHealthBar.SetHealth(health);
         }
     }
 
@@ -250,9 +266,9 @@ public class SubzoneHUD : MonoBehaviour
 
     public void ReduceBossHealthMeter(int amount)
     {
-        if (bossHealthMeter != null)
+        if (bossHealthBar != null)
         {
-            bossHealthMeter.Decrement(amount);
+            bossHealthBar.Decrement(amount);
         }
     }
 

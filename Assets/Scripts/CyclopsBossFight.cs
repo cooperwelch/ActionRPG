@@ -139,8 +139,8 @@ public class CyclopsBossFight : MonoBehaviour
         yield return new WaitForSeconds(1f);
         cameraShake.ShakeCamera(2f, 4f);
         cyclops.Roar();
+        subzoneHUD.ShowBossHealthBar(cyclops.MaxHealth);
         yield return new WaitForSeconds(1.0f);
-        subzoneHUD.FillBossHealthMeter();
         yield return new WaitForSeconds(2.2f);
         EnableColliders();
         playerNeedsUnfreeze = true;

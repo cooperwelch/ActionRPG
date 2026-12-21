@@ -43,7 +43,9 @@ public class Cyclops : MonoBehaviour, IDamageable
     private Animator _animator;
     private Rigidbody2D _rb;
     private bool shouldWalk = true;
-    public int health { get; private set; } = 14;
+    [SerializeField] private int maxHealth = 14;
+    public int MaxHealth => maxHealth;
+    public int health { get; private set; }
     private SpriteRenderer _spriteRenderer;
     private bool isAttacking = false;
     private bool isKneeling = false;
@@ -73,6 +75,7 @@ public class Cyclops : MonoBehaviour, IDamageable
         _animator = GetComponent<Animator>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _collider = GetComponent<Collider2D>();
+        health = maxHealth;
     }
 
     // Start is called before the first frame update
@@ -669,6 +672,18 @@ public class Cyclops : MonoBehaviour, IDamageable
         isAttacking = false;
         _rb.velocity = Vector2.zero;
         _animator.SetTrigger("death");
+        StartCoroutine(HideBossHealthWhenDeathClipStarts());
+    }
+
+    private IEnumerator HideBossHealthWhenDeathClipStarts()
+    {
+        yield return new WaitUntil(() =>
+            _animator != null && _animator.GetCurrentAnimatorStateInfo(0).IsName("cyclops_death"));
+
+        if (subzoneHUD != null)
+        {
+            subzoneHUD.HideBossHealthBar();
+        }
     }
 
     // Animation event: cyclops_death_end clip
