@@ -27,6 +27,7 @@ public class IntroWreckedShipDialogue : MonoBehaviour
         else
         {
             PlayerStats.SetHealth(3);
+            PlayerStats.ClearArmor();
         }
     }
 

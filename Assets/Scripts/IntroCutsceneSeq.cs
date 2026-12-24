@@ -13,6 +13,11 @@ public class IntroCutsceneSeq : MonoBehaviour
 
     private bool hasSerpentAppeared = false;
 
+    private void Awake()
+    {
+        PlayerStats.SetArmor(3, 3);
+    }
+
     // Start is called before the first frame update
     void Start()
     {

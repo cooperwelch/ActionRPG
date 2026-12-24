@@ -518,6 +518,18 @@ public static class PlayerStats
         S.health = Mathf.Clamp(amount, 0, S.healthCapacity);
     }
 
+    public static void SetArmor(int capacity, int current)
+    {
+        S.armorCapacity = Mathf.Max(0, capacity);
+        S.armor = Mathf.Clamp(current, 0, S.armorCapacity);
+    }
+
+    public static void ClearArmor()
+    {
+        S.armor = 0;
+        S.armorCapacity = 0;
+    }
+
     public static void ResetHealthForContinue()
     {
         S.health = S.healthCapacity;

@@ -2,6 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum SeaSerpentBossAttackChoice
+{
+    Bite,
+    Spit,
+    Lightning
+}
+
 public class SeaSerpentBossController : MonoBehaviour
 {
     [Header("References")]
@@ -17,14 +24,11 @@ public class SeaSerpentBossController : MonoBehaviour
     [Header("Timing")]
     [SerializeField] private float idleDuration = 2.0f;
 
-    [Header("Attack Selection")]
-    [Range(0f, 1f)]
-    [SerializeField] private float spitChance = 0.5f;
-
     private ISeaSerpentBossState currentState;
 
     private bool isRunning = false;
     private bool acidAvailable = true;
+    private bool lightningAvailable = true;
     private Vector3 centerPosition;
 
     public SeaSerpentBossMotor Motor => motor;
@@ -35,8 +39,8 @@ public class SeaSerpentBossController : MonoBehaviour
     public Transform LeftAnchor => leftAnchor;
     public Transform RightAnchor => rightAnchor;
     public float IdleDuration => idleDuration;
-    public float SpitChance => spitChance;
     public bool AcidAvailable => acidAvailable;
+    public bool LightningAvailable => lightningAvailable;
     public Vector3 CenterPosition => centerPosition;
 
     private void Awake()
@@ -78,6 +82,7 @@ public class SeaSerpentBossController : MonoBehaviour
         isRunning = true;
         health.IsVulnerable = true;
         acidAvailable = true;
+        lightningAvailable = true;
         centerPosition = transform.position;
 
         ChangeState(new SeaSerpentBossIdleState(this));
@@ -88,9 +93,45 @@ public class SeaSerpentBossController : MonoBehaviour
         acidAvailable = false;
     }
 
+    public void MarkLightningUsed()
+    {
+        lightningAvailable = false;
+    }
+
     public void MarkBiteCompleted()
     {
         acidAvailable = true;
+        lightningAvailable = true;
+    }
+
+    public void MarkLightningCompleted()
+    {
+        acidAvailable = true;
+    }
+
+    public void MarkAcidCompleted()
+    {
+        lightningAvailable = true;
+    }
+
+    // Bite is always available. Spit and lightning lock out after they are used until a different attack finishes.
+    // Remaining options are chosen with equal odds.
+    public SeaSerpentBossAttackChoice ChooseNextAttack()
+    {
+        int optionCount = 1;
+        if (acidAvailable) optionCount++;
+        if (lightningAvailable) optionCount++;
+
+        int pick = Random.Range(0, optionCount);
+        if (pick == 0) return SeaSerpentBossAttackChoice.Bite;
+
+        if (acidAvailable)
+        {
+            if (pick == 1) return SeaSerpentBossAttackChoice.Spit;
+            return SeaSerpentBossAttackChoice.Lightning;
+        }
+
+        return SeaSerpentBossAttackChoice.Lightning;
     }
 
     public void ChangeState(ISeaSerpentBossState newState)
@@ -155,9 +196,16 @@ public class SeaSerpentBossIdleState : ISeaSerpentBossState
 
         if (timer <= 0f)
         {
-            if (boss.AcidAvailable && Random.value < boss.SpitChance)
+            SeaSerpentBossAttackChoice choice = boss.ChooseNextAttack();
+            if (choice == SeaSerpentBossAttackChoice.Spit)
             {
                 boss.ChangeState(new SeaSerpentBossSpitState(boss));
+                return;
+            }
+
+            if (choice == SeaSerpentBossAttackChoice.Lightning)
+            {
+                boss.ChangeState(new SeaSerpentBossLightningState(boss));
                 return;
             }
 
@@ -183,9 +231,10 @@ public class SeaSerpentBossMoveState : ISeaSerpentBossState
     private readonly SeaSerpentBossController boss;
     private readonly Vector3 target;
 
-    private float delayTimer = 0.5f;
-    private bool hasArrived;
     private bool waitingForFrontTurn;
+    private bool moveStarted;
+    private bool biteInterruptPending;
+    private float previousX;
 
     public SeaSerpentBossMoveState(SeaSerpentBossController boss, Vector3 target)
     {
@@ -195,9 +244,6 @@ public class SeaSerpentBossMoveState : ISeaSerpentBossState
 
     public void Enter()
     {
-        delayTimer = 0.5f;
-        hasArrived = false;
-
         Debug.Log("Boss: Move");
 
         if (boss.AnimatorBridge.IsSideFacing)
@@ -207,7 +253,7 @@ public class SeaSerpentBossMoveState : ISeaSerpentBossState
             return;
         }
 
-        boss.Motor.MoveTo(target);
+        StartMove();
     }
 
     public void Tick()
@@ -217,25 +263,45 @@ public class SeaSerpentBossMoveState : ISeaSerpentBossState
             if (!boss.AnimatorBridge.IsTurnFrontFinished()) return;
 
             waitingForFrontTurn = false;
-            boss.Motor.MoveTo(target);
+            StartMove();
         }
 
-        if (!hasArrived)
+        if (biteInterruptPending || HasPlayerXOverlap())
         {
-            if (boss.Motor.IsAtTarget())
-            {
-                hasArrived = true;
-            } else
-            {
-                return;
-            }
+            InterruptIntoBite();
+            return;
         }
 
-        delayTimer -= Time.deltaTime;
-        if (delayTimer <= 0f)
+        if (boss.Motor.IsAtTarget())
         {
             boss.ChangeState(new SeaSerpentBossAttackState(boss));
         }
+    }
+
+    private void StartMove()
+    {
+        previousX = boss.transform.position.x;
+        moveStarted = true;
+        biteInterruptPending = boss.Attacks.HasReachedOrCrossedPlayerX(previousX, previousX);
+        if (biteInterruptPending) return;
+
+        boss.Motor.MoveToArc(target, -boss.Motor.BiteArcHeight, ArcEase.Linear);
+    }
+
+    private bool HasPlayerXOverlap()
+    {
+        if (!moveStarted) return false;
+
+        float currentX = boss.transform.position.x;
+        bool overlapped = boss.Attacks.HasReachedOrCrossedPlayerX(previousX, currentX);
+        previousX = currentX;
+        return overlapped;
+    }
+
+    private void InterruptIntoBite()
+    {
+        boss.Motor.StopMove();
+        boss.ChangeState(new SeaSerpentBossAttackState(boss, true));
     }
 
     public void Exit()
@@ -246,17 +312,19 @@ public class SeaSerpentBossMoveState : ISeaSerpentBossState
 public class SeaSerpentBossAttackState : ISeaSerpentBossState
 {
     private readonly SeaSerpentBossController boss;
+    private readonly bool skipPositioning;
     private bool finished;
 
-    public SeaSerpentBossAttackState(SeaSerpentBossController boss)
+    public SeaSerpentBossAttackState(SeaSerpentBossController boss, bool skipPositioning = false)
     {
         this.boss = boss;
+        this.skipPositioning = skipPositioning;
     }
 
     public void Enter()
     {
         finished = false;
-        boss.Attacks.StartBiteAttack(OnAttackComplete);
+        boss.Attacks.StartBiteAttack(OnAttackComplete, skipPositioning);
         Debug.Log("Boss: Bite Attack");
     }
 
@@ -314,6 +382,46 @@ public class SeaSerpentBossSpitState : ISeaSerpentBossState
 
     private void OnAttackComplete()
     {
+        boss.MarkAcidCompleted();
+        finished = true;
+    }
+}
+
+// Moves to the fight center, then calls down telegraphed lightning while the figure-8 idle continues.
+public class SeaSerpentBossLightningState : ISeaSerpentBossState
+{
+    private readonly SeaSerpentBossController boss;
+    private bool finished;
+
+    public SeaSerpentBossLightningState(SeaSerpentBossController boss)
+    {
+        this.boss = boss;
+    }
+
+    public void Enter()
+    {
+        finished = false;
+        boss.MarkLightningUsed();
+        boss.Attacks.StartLightningAttack(OnAttackComplete);
+        Debug.Log("Boss: Lightning Attack");
+    }
+
+    public void Tick()
+    {
+        if (finished)
+        {
+            boss.ChangeState(new SeaSerpentBossIdleState(boss));
+        }
+    }
+
+    public void Exit()
+    {
+        boss.Attacks.CancelAttack();
+    }
+
+    private void OnAttackComplete()
+    {
+        boss.MarkLightningCompleted();
         finished = true;
     }
 }
@@ -357,7 +465,7 @@ public class SeaSerpentBossSpitRecoverState : ISeaSerpentBossState
             holding = false;
             returning = true;
             boss.AnimatorBridge.PlayTurnFront();
-            boss.Motor.MoveToEased(boss.CenterPosition);
+            boss.Motor.MoveToEasedArc(boss.CenterPosition, boss.Motor.SpitArcHeight);
             return;
         }
 

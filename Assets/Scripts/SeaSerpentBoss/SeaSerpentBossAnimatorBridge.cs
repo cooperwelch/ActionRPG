@@ -33,6 +33,8 @@ public class SeaSerpentBossAnimatorBridge : MonoBehaviour
     private bool biteFinished;
     private bool spitFired;
     private bool spitFinished;
+    private bool lightningTelegraphFired;
+    private bool lightningFinished;
     private bool roarFinished;
     private bool turnSideFinished;
     private bool turnFrontFinished;
@@ -181,6 +183,35 @@ public class SeaSerpentBossAnimatorBridge : MonoBehaviour
     public void OnSpitEnd()
     {
         spitFinished = true;
+    }
+
+    public void PlayLightning()
+    {
+        lightningTelegraphFired = false;
+        lightningFinished = false;
+        animator.SetTrigger("Lightning");
+    }
+
+    public bool HasLightningTelegraphFired()
+    {
+        return lightningTelegraphFired;
+    }
+
+    public bool IsLightningFinished()
+    {
+        return lightningFinished;
+    }
+
+    // Animation event (seaserpent_lightning): mouth fully open. Move this event to delay the telegraphs.
+    public void OnLightningTelegraph()
+    {
+        lightningTelegraphFired = true;
+    }
+
+    // Animation event (seaserpent_lightning): last frame, about to return to the front idle.
+    public void OnLightningEnd()
+    {
+        lightningFinished = true;
     }
 
     public void PlayRoar()
