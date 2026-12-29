@@ -72,7 +72,7 @@ public class SeaSerpentBossMotor : MonoBehaviour
         moveTarget = target;
     }
 
-    // Spit travel: fixed spitMoveDuration, cubic ease-out, vertical sine arc. Negative height dips; positive height rises.
+    // Spit travel: fixed spitMoveDuration, quadratic ease-out, vertical sine arc. Negative height dips; positive height rises.
     public void MoveToEasedArc(Vector3 target, float height)
     {
         idleActive = false;
@@ -81,7 +81,7 @@ public class SeaSerpentBossMotor : MonoBehaviour
         moveTarget = target;
         arcStart = transform.position;
         arcHeight = height;
-        arcEase = ArcEase.CubicOut;
+        arcEase = ArcEase.QuadOut;
         arcDuration = Mathf.Max(0.01f, spitMoveDuration);
         arcElapsed = 0f;
     }
@@ -170,6 +170,7 @@ public class SeaSerpentBossMotor : MonoBehaviour
     {
         if (arcEase == ArcEase.CubicIn) return CubicEaseIn(t);
         if (arcEase == ArcEase.CubicOut) return CubicEaseOut(t);
+        if (arcEase == ArcEase.QuadOut) return QuadEaseOut(t);
         return t;
     }
 
@@ -183,11 +184,18 @@ public class SeaSerpentBossMotor : MonoBehaviour
         float u = 1f - t;
         return 1f - u * u * u;
     }
+
+    private static float QuadEaseOut(float t)
+    {
+        float u = 1f - t;
+        return 1f - u * u;
+    }
 }
 
 public enum ArcEase
 {
     Linear,
     CubicIn,
-    CubicOut
+    CubicOut,
+    QuadOut
 }

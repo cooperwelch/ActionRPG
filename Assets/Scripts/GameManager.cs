@@ -15,6 +15,8 @@ public class GameManager : MonoBehaviour
     private bool _isGameOver = false;
     public bool IsPaused => _isPaused;
     public bool IsGameOver => _isGameOver;
+    /// <summary>Blocks the pause and main menus during scripted sequences.</summary>
+    public bool PauseLocked { get; set; }
     private string _continueLevelName;
 
     // Lives in Assets/Resources so it can be spawned from code.
@@ -59,6 +61,7 @@ public class GameManager : MonoBehaviour
     {
         if (Input.GetButtonDown("Cancel")
             && !_isGameOver
+            && !PauseLocked
             && !GameplayUI.IsBlocking
             && Time.frameCount > GameplayUI.LastClosedFrame)
         {

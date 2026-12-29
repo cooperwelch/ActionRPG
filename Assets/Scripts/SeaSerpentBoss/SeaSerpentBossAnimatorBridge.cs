@@ -192,6 +192,19 @@ public class SeaSerpentBossAnimatorBridge : MonoBehaviour
         animator.SetTrigger("Lightning");
     }
 
+    // seaserpent_lightning_final uses the same events as the normal lightning clip.
+    public void PlayFinalLightning()
+    {
+        lightningTelegraphFired = false;
+        lightningFinished = false;
+        animator.SetTrigger("LightningFinal");
+    }
+
+    public bool IsInFrontIdle()
+    {
+        return IsHeadInState("seaserpent_front_idle");
+    }
+
     public bool HasLightningTelegraphFired()
     {
         return lightningTelegraphFired;

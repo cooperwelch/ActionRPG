@@ -79,7 +79,7 @@ MonoBehaviour:
   labelSpacing: 6
   fadeInDuration: 0.35
   fadeOutDuration: 0.35
-  fillInterval: 0.1
+  fillInterval: 0.05
 --- !u!1 &256532315828891269
 GameObject:
   m_ObjectHideFlags: 0

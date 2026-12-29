@@ -78,7 +78,7 @@ public class Fader : MonoBehaviour
         ClearActiveFadeIfCurrent(fadeId);
     }
 
-    public IEnumerator DoSmoothFadeIn(float duration)
+    public IEnumerator DoSmoothFadeIn(float duration, bool useUnscaledTime = false)
     {
         int fadeId = BeginFade();
         float startAlpha = image.color.a;
@@ -88,7 +88,7 @@ public class Fader : MonoBehaviour
         {
             float t = duration <= 0f ? 1f : Mathf.Clamp01(elapsedTime / duration);
             SetAlpha(Mathf.Lerp(startAlpha, 1.0f, t));
-            elapsedTime += Time.deltaTime;
+            elapsedTime += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
             yield return null;
         }
 

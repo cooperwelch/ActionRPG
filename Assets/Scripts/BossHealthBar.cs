@@ -68,6 +68,25 @@ public class BossHealthBar : MonoBehaviour
         StartFade(0f, fadeOutDuration);
     }
 
+    // Lets a scripted sequence drive the fade-out frame by frame.
+    public float BeginManualFadeOut()
+    {
+        isShown = false;
+        StopFill();
+        if (fadeRoutine != null)
+        {
+            StopCoroutine(fadeRoutine);
+            fadeRoutine = null;
+        }
+
+        return canvasGroup != null ? canvasGroup.alpha : 0f;
+    }
+
+    public void SetAlpha(float alpha)
+    {
+        if (canvasGroup != null) canvasGroup.alpha = alpha;
+    }
+
     public void SetHealth(int health)
     {
         currentHealth = Mathf.Clamp(health, 0, maxHealth);

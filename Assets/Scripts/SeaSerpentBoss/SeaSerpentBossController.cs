@@ -16,6 +16,7 @@ public class SeaSerpentBossController : MonoBehaviour
     [SerializeField] private SeaSerpentBossAttackController attacks;
     [SerializeField] private SeaSerpentBossHealth health;
     [SerializeField] private SeaSerpentBossAnimatorBridge animatorBridge;
+    [SerializeField] private SeaSerpentBossFinale finale;
 
     [Header("Arena Anchors")]
     [SerializeField] private Transform leftAnchor;
@@ -30,6 +31,7 @@ public class SeaSerpentBossController : MonoBehaviour
     private bool acidAvailable = true;
     private bool lightningAvailable = true;
     private Vector3 centerPosition;
+    private bool finaleRequested;
 
     public SeaSerpentBossMotor Motor => motor;
     public SeaSerpentBossAttackController Attacks => attacks;
@@ -42,6 +44,8 @@ public class SeaSerpentBossController : MonoBehaviour
     public bool AcidAvailable => acidAvailable;
     public bool LightningAvailable => lightningAvailable;
     public Vector3 CenterPosition => centerPosition;
+    public SeaSerpentBossFinale Finale => finale;
+    public bool FinaleRequested => finaleRequested;
 
     private void Awake()
     {
@@ -49,22 +53,7 @@ public class SeaSerpentBossController : MonoBehaviour
         if (attacks == null) attacks = GetComponent<SeaSerpentBossAttackController>();
         if (health == null) health = GetComponent<SeaSerpentBossHealth>();
         if (animatorBridge == null) animatorBridge = GetComponentInChildren<SeaSerpentBossAnimatorBridge>();
-    }
-
-    private void OnEnable()
-    {
-        if (health != null)
-        {
-            health.OnDied += HandleDeath;
-        }
-    }
-
-    private void OnDisable()
-    {
-        if (health != null)
-        {
-            health.OnDied -= HandleDeath;
-        }
+        if (finale == null) finale = GetComponent<SeaSerpentBossFinale>();
     }
 
     private void Update()
@@ -86,6 +75,8 @@ public class SeaSerpentBossController : MonoBehaviour
         centerPosition = transform.position;
 
         ChangeState(new SeaSerpentBossIdleState(this));
+
+        if (finale != null) finale.BeginWatching();
     }
 
     public void MarkAcidUsed()
@@ -141,9 +132,25 @@ public class SeaSerpentBossController : MonoBehaviour
         currentState.Enter();
     }
 
-    private void HandleDeath()
+    // The current attack cycle plays out normally; the finale starts when that cycle ends.
+    public void RequestFinale()
     {
-        ChangeState(new SeaSerpentBossDeadState(this));
+        if (finale == null) return;
+        finaleRequested = true;
+    }
+
+    // Called where an attack cycle would normally go back to idle.
+    public void FinishCycle()
+    {
+        if (TryEnterFinale()) return;
+        ChangeState(new SeaSerpentBossIdleState(this));
+    }
+
+    public bool TryEnterFinale()
+    {
+        if (!finaleRequested) return false;
+        ChangeState(new SeaSerpentBossFinaleState(this));
+        return true;
     }
 
     public Vector3 GetRandomSideTarget()
@@ -196,6 +203,8 @@ public class SeaSerpentBossIdleState : ISeaSerpentBossState
 
         if (timer <= 0f)
         {
+            if (boss.TryEnterFinale()) return;
+
             SeaSerpentBossAttackChoice choice = boss.ChooseNextAttack();
             if (choice == SeaSerpentBossAttackChoice.Spit)
             {
@@ -332,7 +341,7 @@ public class SeaSerpentBossAttackState : ISeaSerpentBossState
     {
         if (finished)
         {
-            boss.ChangeState(new SeaSerpentBossIdleState(boss));
+            boss.FinishCycle();
         }
     }
 
@@ -410,7 +419,7 @@ public class SeaSerpentBossLightningState : ISeaSerpentBossState
     {
         if (finished)
         {
-            boss.ChangeState(new SeaSerpentBossIdleState(boss));
+            boss.FinishCycle();
         }
     }
 
@@ -472,7 +481,7 @@ public class SeaSerpentBossSpitRecoverState : ISeaSerpentBossState
         if (!boss.Motor.IsAtTarget()) return;
         if (!boss.AnimatorBridge.IsTurnFrontFinished()) return;
 
-        boss.ChangeState(new SeaSerpentBossIdleState(boss));
+        boss.FinishCycle();
     }
 
     public void Exit()
@@ -480,21 +489,19 @@ public class SeaSerpentBossSpitRecoverState : ISeaSerpentBossState
     }
 }
 
-public class SeaSerpentBossDeadState : ISeaSerpentBossState
+public class SeaSerpentBossFinaleState : ISeaSerpentBossState
 {
     private readonly SeaSerpentBossController boss;
 
-    public SeaSerpentBossDeadState(SeaSerpentBossController boss)
+    public SeaSerpentBossFinaleState(SeaSerpentBossController boss)
     {
         this.boss = boss;
     }
 
     public void Enter()
     {
-        boss.Motor.StopIdle();
-        boss.AnimatorBridge.SetBiteHitboxActive(false);
-        boss.AnimatorBridge.ResetBitePose();
-        Debug.Log("Boss: Dead");
+        Debug.Log("Boss: Finale");
+        boss.Finale.PlayFinale();
     }
 
     public void Tick()

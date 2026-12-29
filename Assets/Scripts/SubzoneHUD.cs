@@ -180,6 +180,16 @@ public class SubzoneHUD : MonoBehaviour
         }
     }
 
+    public float BeginBossHealthBarFadeOut()
+    {
+        return bossHealthBar != null ? bossHealthBar.BeginManualFadeOut() : 0f;
+    }
+
+    public void SetBossHealthBarAlpha(float alpha)
+    {
+        if (bossHealthBar != null) bossHealthBar.SetAlpha(alpha);
+    }
+
     public void SetBossHealthMeter(int health)
     {
         if (bossHealthBar != null)

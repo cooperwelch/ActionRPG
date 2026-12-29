@@ -44,6 +44,7 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
     private float gravity;
     private float landLocalY;
     private float phaseTimer;
+    private bool extinguishOnLanding;
 
     private void Awake()
     {
@@ -81,7 +82,15 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
                 if (localVelocity.y < 0f && localPos.y <= landLocalY)
                 {
                     localPos.y = landLocalY;
-                    SetPhase(Phase.Bursting);
+                    if (extinguishOnLanding)
+                    {
+                        SetVisualOffset(burnVisualOffsetY);
+                        SetPhase(Phase.BurningOut);
+                    }
+                    else
+                    {
+                        SetPhase(Phase.Bursting);
+                    }
                 }
                 break;
 
@@ -103,6 +112,19 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
         }
 
         SyncTransform();
+    }
+
+    // Burns out acid already on the deck. Acid still in flight burns out as soon as it lands.
+    public void Extinguish()
+    {
+        if (phase == Phase.Flying)
+        {
+            extinguishOnLanding = true;
+        }
+        else if (phase == Phase.Bursting || phase == Phase.Burning)
+        {
+            SetPhase(Phase.BurningOut);
+        }
     }
 
     private void SyncTransform()

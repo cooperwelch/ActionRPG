@@ -41,7 +41,7 @@ public static class GameplayUI
         }
 
         if (GameManager.sharedInstance != null
-            && (GameManager.sharedInstance.IsPaused || GameManager.sharedInstance.IsGameOver))
+            && (GameManager.sharedInstance.IsPaused || GameManager.sharedInstance.IsGameOver || GameManager.sharedInstance.PauseLocked))
         {
             return false;
         }

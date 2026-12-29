@@ -50,6 +50,18 @@ public class Attack : MonoBehaviour, IDamageable
     private int lastDialogueEndFrame = -1;
 	private Coroutine invulnerabilityCoroutine;
 	private Coroutine resumeControlCoroutine;
+	private Coroutine attackCooldownCoroutine;
+	private bool damageDisabled;
+
+	/// <summary>Raised after a hit has been applied and the knockback has started.</summary>
+	public event System.Action OnDamaged;
+
+	/// <summary>When true, damage can lower health to 1 at most and the player cannot die.</summary>
+	public bool PreventDeath { get; set; }
+
+	public bool IsSettled => !isDamaged && !isAttacking && controller.m_Grounded;
+
+	public SpriteRenderer SpriteRenderer => spriteRenderer;
 
     private void Awake()
 	{
@@ -98,7 +110,7 @@ public class Attack : MonoBehaviour, IDamageable
 
             meleeWeaponController.Attack();
 
-			StartCoroutine(MeleeAttackCooldown());
+			attackCooldownCoroutine = StartCoroutine(MeleeAttackCooldown());
 		}
 
 		// Handle secondary weapon attack
@@ -117,7 +129,7 @@ public class Attack : MonoBehaviour, IDamageable
 			Vector2 direction = transform.localScale.x > 0 ? Vector2.right : Vector2.left;
 			secondaryWeaponController.Attack(direction, playerMovement.isCrouching);
 
-			StartCoroutine(SecondaryAttackCooldown());
+			attackCooldownCoroutine = StartCoroutine(SecondaryAttackCooldown());
 		}
 
 		// Handle knockback landing
@@ -223,7 +235,7 @@ public class Attack : MonoBehaviour, IDamageable
 
     private IEnumerator ResumeControlAfterKnockback()
 	{
-        if (PlayerStats.Health <= 0f)
+        if (PlayerStats.Health <= 0f && !PreventDeath)
         {
             yield return StartCoroutine(Die());
         } else
@@ -251,7 +263,7 @@ public class Attack : MonoBehaviour, IDamageable
 	// IDamageable
 	public void Damage(int damage, float damageDirection)
 	{
-		if (dead) { return; }
+		if (dead || damageDisabled) { return; }
 
 		// Unified invuln gate for all sources (enemy contact, sand balls, boulders, etc.)
 		if (isInvulnerable) { return; }
@@ -261,6 +273,11 @@ public class Attack : MonoBehaviour, IDamageable
 
 		isDamaged = true;
 		BeginInvulnerability();
+
+		if (PreventDeath)
+		{
+			damage = Mathf.Min(damage, Mathf.Max(0, PlayerStats.Armor + PlayerStats.Health - 1));
+		}
 
 		PlayerStats.DamageApplication damageResult = PlayerStats.ApplyDamage(damage);
 		subzoneHUD.ReducePlayerVitalsMeters(damageResult.ArmorDamage, damageResult.HealthDamage);
@@ -285,6 +302,44 @@ public class Attack : MonoBehaviour, IDamageable
 		shouldCheckGroundedForKnockback = true;
 		// If already airborne, count as in-arc so first land restores control.
 		playerWasKnockedBack = !playerMovement.grounded;
+
+		OnDamaged?.Invoke();
+	}
+
+	// Ignore all further damage. A hit reaction or i-frame blink already in progress finishes normally.
+	public void DisableDamage()
+	{
+		damageDisabled = true;
+	}
+
+	// Scripted knockback with no damage, sound, or flash. Holds the hit pose until the scene ends.
+	public void PlayFinishingHit(float direction)
+	{
+		damageDisabled = true;
+		StopHitCoroutines();
+
+		if (attackCooldownCoroutine != null)
+		{
+			StopCoroutine(attackCooldownCoroutine);
+			attackCooldownCoroutine = null;
+		}
+
+		if (spriteFlash != null) spriteFlash.StopFlash();
+
+		isDamaged = true;
+		BeginInvulnerability();
+		canMeleeAttack = false;
+		shouldCheckGroundedForKnockback = false;
+		playerWasKnockedBack = false;
+
+		playerMovement.LockForCutscene();
+		playerMovement.StopForKnockback();
+		controller.SetNoFrictionForKnockback();
+
+		animator.SetBool("IsHit", true);
+		spriteRenderer.color = Color.white;
+
+		rigidBody.velocity = new Vector2(knockbackForce.x * direction, knockbackForce.y);
 	}
 
     private IEnumerator Die()

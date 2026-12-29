@@ -11,19 +11,16 @@ public class SeaSerpentBossBiteHitbox : MonoBehaviour
     [SerializeField] private int damage = 2;
 
     private Collider2D hitbox;
-    private SeaSerpentBossHealth health;
 
     private void Awake()
     {
         hitbox = GetComponent<Collider2D>();
         hitbox.isTrigger = true;
         hitbox.enabled = false;
-        health = GetComponentInParent<SeaSerpentBossHealth>();
     }
 
     public void SetActive(bool active)
     {
-        if (active && health != null && health.IsDead) return;
         hitbox.enabled = active;
     }
 

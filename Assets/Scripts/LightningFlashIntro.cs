@@ -10,7 +10,14 @@ public class LightningFlashIntro : MonoBehaviour
     private float elapsedTime = 0;
     private SpriteRenderer lightningFlashImage;
     private bool isFirstLightningFlash = true;
+    private bool flashingStopped;
     public GameObject serpentSilhouette;
+
+    // Stops new flashes. A flash that is already playing finishes.
+    public void StopFlashing()
+    {
+        flashingStopped = true;
+    }
 
     // Start is called before the first frame update
     void Start()
@@ -21,6 +28,8 @@ public class LightningFlashIntro : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (flashingStopped) return;
+
         elapsedTime += Time.deltaTime;
 
         if (elapsedTime >= timeBetweenFlashes)

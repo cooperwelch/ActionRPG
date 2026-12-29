@@ -21,6 +21,7 @@ public class PlayerMovement : MonoBehaviour
 	private bool StopFixedUpdate = false;
     private Attack attack;
     private bool stopOverrideAttack = false;
+    private bool cutsceneLocked = false;
     private SpriteRenderer spriteRenderer;
 	public bool isAttacking
 	{
@@ -131,7 +132,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
 		// Sample hold here so FixedUpdate always sees current keyboard/gamepad state.
-		jumpHeld = Input.GetButton("Jump");
+		jumpHeld = cutsceneLocked || Input.GetButton("Jump");
         controller.Move(horizontalMove * Time.fixedDeltaTime, jump, dash, jumpHeld, forceFullJump);
 		jump = false;
 		forceFullJump = false;
@@ -165,6 +166,12 @@ public class PlayerMovement : MonoBehaviour
     {
 		// Attack cooldown must not re-enable Move() during knockback (damps the arc).
 		if (isDamaged) return;
+
+		if (cutsceneLocked)
+		{
+			SettleIntoCutsceneLock();
+			return;
+		}
 
 		// Knockback finished, but something else still owns control (cyclops death Stop,
 		// or menu/shop/crafting). Kill residual slide velocity without restoring input.
@@ -200,9 +207,40 @@ public class PlayerMovement : MonoBehaviour
 
     public void AllowMovement()
 	{
+        if (cutsceneLocked)
+        {
+            if (!isDamaged) SettleIntoCutsceneLock();
+            return;
+        }
+
         stopOverrideAttack = false;
         canMove = true;
         StopFixedUpdate = false;
+    }
+
+    // Removes player control for the rest of the scene. Gravity and fall limits keep running.
+    public void LockForCutscene()
+    {
+        cutsceneLocked = true;
+        canMove = false;
+        horizontalMove = 0f;
+        jump = false;
+        forceFullJump = false;
+        dash = false;
+        animator.SetFloat("Speed", 0f);
+
+        if (isDamaged || isAttacking) return;
+
+        SettleIntoCutsceneLock();
+    }
+
+    private void SettleIntoCutsceneLock()
+    {
+        canMove = false;
+        horizontalMove = 0f;
+        StopFixedUpdate = false;
+        UnCrouch();
+        animator.SetFloat("Speed", 0f);
     }
 
 	public void StopForDialogue()

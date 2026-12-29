@@ -19,6 +19,8 @@ public class SeaSerpentBossFightDirector : MonoBehaviour
 
     private bool hasStarted;
 
+    public SubzoneHUD HUD => subzoneHUD;
+
     private void OnEnable()
     {
         if (boss != null && boss.Health != null)

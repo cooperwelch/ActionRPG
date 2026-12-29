@@ -59,6 +59,20 @@ public class SpriteFlash : MonoBehaviour
         _flashRoutine = StartCoroutine(DoHealFlash());
     }
 
+    public void StopFlash()
+    {
+        if (_flashRoutine != null)
+        {
+            StopCoroutine(_flashRoutine);
+            _flashRoutine = null;
+        }
+
+        if (_material != null)
+        {
+            _material.SetFloat("_FlashAmount", 0f);
+        }
+    }
+
     private IEnumerator DoDamageFlash()
     {
         for (int i = 0; i < _damageFlashCount; i++)

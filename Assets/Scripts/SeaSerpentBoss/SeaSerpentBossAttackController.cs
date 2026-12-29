@@ -44,8 +44,18 @@ public class SeaSerpentBossAttackController : MonoBehaviour
     private bool attackRunning;
     private bool lightningUnhittable;
     private readonly List<SeaSerpentLightningStrike> activeLightningStrikes = new List<SeaSerpentLightningStrike>();
+    private readonly List<SeaSerpentAcidProjectile> activeAcid = new List<SeaSerpentAcidProjectile>();
+    private bool extinguishAcid;
 
     public bool IsAttackRunning => attackRunning;
+    public int LightningSortingOrder => lightningSortingOrder;
+
+    // The center of the deck in world space, at the height where lightning columns land.
+    public Vector3 GetShipCenterPoint()
+    {
+        if (shipFloor == null) return transform.position;
+        return shipFloor.transform.TransformPoint(new Vector2(shipFloor.offset.x, GetLightningDeckTop()));
+    }
 
     private void Awake()
     {
@@ -321,7 +331,7 @@ public class SeaSerpentBossAttackController : MonoBehaviour
         if (!lightningUnhittable) return;
 
         lightningUnhittable = false;
-        if (boss != null && boss.Health != null && !boss.Health.IsDead)
+        if (boss != null && boss.Health != null)
         {
             boss.Health.IsVulnerable = true;
         }
@@ -371,6 +381,19 @@ public class SeaSerpentBossAttackController : MonoBehaviour
         Vector3 origin = boss.AnimatorBridge.SpitOriginPosition;
         SeaSerpentAcidProjectile acid = Instantiate(acidProjectilePrefab, origin, Quaternion.identity);
         acid.Launch(origin, shipFloor.transform, localTarget, projectileFlightTime, projectileGravity);
+        activeAcid.RemoveAll(existing => existing == null);
+        activeAcid.Add(acid);
+        if (extinguishAcid) acid.Extinguish();
+    }
+
+    // Burns out all current acid and any acid spawned afterward.
+    public void ExtinguishAcid()
+    {
+        extinguishAcid = true;
+        foreach (SeaSerpentAcidProjectile acid in activeAcid)
+        {
+            if (acid != null) acid.Extinguish();
+        }
     }
 
     private void OnDrawGizmosSelected()
