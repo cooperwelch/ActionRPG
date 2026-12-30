@@ -39,6 +39,8 @@ public class SeaSerpentBossAttackController : MonoBehaviour
     [SerializeField] private float lightningStrikeDuration = 2f;
     [Tooltip("Match the player's Order in Layer in this scene.")]
     [SerializeField] private int lightningSortingOrder = 29;
+    [Tooltip("Wood burst spawned where each bolt crosses the deck when the strike begins.")]
+    [SerializeField] private GameObject lightningWoodChunksPrefab;
 
     private Coroutine activeAttackRoutine;
     private bool attackRunning;
@@ -209,7 +211,10 @@ public class SeaSerpentBossAttackController : MonoBehaviour
         List<int> variants = GetShuffledStrikeVariants(activeLightningStrikes.Count);
         for (int i = 0; i < activeLightningStrikes.Count; i++)
         {
-            if (activeLightningStrikes[i] != null) activeLightningStrikes[i].Strike(variants[i]);
+            if (activeLightningStrikes[i] == null) continue;
+
+            activeLightningStrikes[i].Strike(variants[i]);
+            SpawnLightningWoodChunks(activeLightningStrikes[i].transform.position.x);
         }
 
         yield return new WaitForSeconds(lightningStrikeDuration);
@@ -374,6 +379,45 @@ public class SeaSerpentBossAttackController : MonoBehaviour
         Vector2 center = shipFloor.offset;
         Vector2 half = shipFloor.size * 0.5f;
         return center.y + half.y + lightningHeightOffset;
+    }
+
+    // One burst at the deck surface the bolt is crossing right now. Skipped if the bolt misses the deck.
+    private void SpawnLightningWoodChunks(float worldX)
+    {
+        if (lightningWoodChunksPrefab == null || shipFloor == null) return;
+        if (!TryGetDeckCrossing(worldX, out Vector3 point)) return;
+
+        GameObject woodChunks = Instantiate(lightningWoodChunksPrefab, point, Quaternion.identity);
+        ParticleSystem particles = woodChunks.GetComponent<ParticleSystem>();
+        if (particles == null)
+        {
+            Destroy(woodChunks);
+            return;
+        }
+
+        particles.Play();
+        float lifetime = particles.main.startLifetime.constantMax;
+        Destroy(woodChunks, particles.main.duration + lifetime);
+    }
+
+    // The ship bobs and tilts, so the deck's top edge is a slanted line. Find where bolt X crosses it.
+    private bool TryGetDeckCrossing(float worldX, out Vector3 point)
+    {
+        point = Vector3.zero;
+
+        Vector2 center = shipFloor.offset;
+        Vector2 half = shipFloor.size * 0.5f;
+        Vector3 left = shipFloor.transform.TransformPoint(new Vector2(center.x - half.x, center.y + half.y));
+        Vector3 right = shipFloor.transform.TransformPoint(new Vector2(center.x + half.x, center.y + half.y));
+
+        float span = right.x - left.x;
+        if (Mathf.Abs(span) < 0.0001f) return false;
+
+        float t = (worldX - left.x) / span;
+        if (t < 0f || t > 1f) return false;
+
+        point = Vector3.Lerp(left, right, t);
+        return true;
     }
 
     private void SpawnAcid(Vector2 localTarget)

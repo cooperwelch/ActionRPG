@@ -36,6 +36,8 @@ public class IntroWreckedShipDialogue : MonoBehaviour
         if (!OverworldSubzoneContainer.HasShownWreckedShipIntro)
         {
             OverworldSubzoneContainer.HasShownWreckedShipIntro = true;
+            // Lose all melee weapons from the storm during this first wake-up only.
+            Player.GetComponent<Attack>().meleeWeaponController.StripAllMeleeWeapons();
             movement.Stop();
             // Mirror death freeze: Stop() alone leaves noFriction slide on the beach.
             movement.controller.FreezeForIntro();

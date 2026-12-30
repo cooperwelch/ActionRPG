@@ -375,6 +375,14 @@ public static class PlayerStats
         S.attack = 1;
     }
 
+    /// <summary>Removes every acquired melee weapon except Fists and equips Fists.</summary>
+    public static void StripAllMeleeWeapons()
+    {
+        EnsureMeleeWeapons();
+        S.meleeWeapons.RemoveAll(name => name != MeleeController.UnarmedWeaponName);
+        ClearMeleeWeapon();
+    }
+
     private static void EnsureMeleeWeapons()
     {
         if (S.meleeWeapons == null)

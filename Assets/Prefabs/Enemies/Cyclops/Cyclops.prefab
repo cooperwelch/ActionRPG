@@ -19764,6 +19764,7 @@ MonoBehaviour:
   walkStepFootPoints:
   - {fileID: 3338988772595181566}
   - {fileID: 1090589305428932988}
+  maxHealth: 24
 --- !u!70 &898497241590018784
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -19838,11 +19839,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea593064310720a4295250cf023ccc89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _flashColor: {r: 1, g: 0.7971698, b: 0.7971698, a: 1}
-  _secondFlashColor: {r: 1, g: 0, b: 0, a: 1}
-  _flashTime: 0.07
-  _flashAlpha: 0.8
-  _flashCount: 1
+  _damageFlashColor: {r: 1, g: 0.7971698, b: 0.7971698, a: 1}
+  _secondDamageFlashColor: {r: 1, g: 0, b: 0, a: 1}
+  _healFlashColor: {r: 0.34509805, g: 0.972549, b: 0.59607846, a: 1}
+  _damageFlashDuration: 0.07
+  _damageFlashAlpha: 0.8
+  _damageFlashCount: 1
+  _healFlashDuration: 0.2
+  _healFlashAlpha: 0.75
 --- !u!1 &6349072773270505272
 GameObject:
   m_ObjectHideFlags: 0

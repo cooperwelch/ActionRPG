@@ -13,7 +13,6 @@ public class MeleeController : MonoBehaviour
     [SerializeField] private SubzoneAudioManager audioManager;
     [SerializeField] private WeaponCatalog weaponCatalog;
     [SerializeField] private MeleeWeapon forceEquipOnStart;
-    [SerializeField] private bool stripMeleeOnStart;
     [HideInInspector] public PlayerDirection playerDirection;
     [HideInInspector] public bool isCrouching = false;
     public bool HasWeapon
@@ -56,13 +55,6 @@ public class MeleeController : MonoBehaviour
 
     private void Start()
     {
-        if (stripMeleeOnStart)
-        {
-            // Unequip real weapons → persist Fists as unarmed primary
-            EquipUnarmed();
-            return;
-        }
-
         if (forceEquipOnStart != null)
         {
             PickUpMeleeWeapon(forceEquipOnStart);
@@ -192,6 +184,15 @@ public class MeleeController : MonoBehaviour
     /// </summary>
     public void ClearMeleeWeapon()
     {
+        EquipUnarmed();
+    }
+
+    /// <summary>
+    /// Removes every acquired primary weapon except Fists and equips Fists.
+    /// </summary>
+    public void StripAllMeleeWeapons()
+    {
+        PlayerStats.StripAllMeleeWeapons();
         EquipUnarmed();
     }
 

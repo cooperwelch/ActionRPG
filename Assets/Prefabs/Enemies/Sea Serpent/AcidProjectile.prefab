@@ -236,7 +236,7 @@ BoxCollider2D:
   m_IsTrigger: 1
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0.6}
+  m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -267,8 +267,8 @@ MonoBehaviour:
   burnHitbox: {fileID: 5122328518387804729}
   ballDamage: 1
   burnDamage: 1
-  burstDuration: 0.33
+  burstDuration: 0.25
   burnDuration: 3
-  burnOutDuration: 0.3
+  burnOutDuration: 0.4
   ballVisualOffsetY: 0.47
   burnVisualOffsetY: 1
