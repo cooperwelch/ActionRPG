@@ -2183,7 +2183,8 @@ MonoBehaviour:
         type: 0
         typeString: CustomFieldType_Text
       - title: Dialogue Text
-        value: The ship is completely wrecked, and I've lost all of my provisions...
+        value: That leviathan completely wrecked my ship. Looks like I'm stranded
+          here for now...
         type: 0
         typeString: CustomFieldType_Text
       - title: Sequence
@@ -2398,7 +2399,7 @@ MonoBehaviour:
         type: 0
         typeString: CustomFieldType_Text
       - title: Dialogue Text
-        value: Fate seems determined to keep me from home.
+        value: But at least I survived. Maybe there's a reason for all of this...
         type: 0
         typeString: CustomFieldType_Text
       - title: Sequence
@@ -2427,7 +2428,7 @@ MonoBehaviour:
       canvasRect:
         serializedVersion: 2
         x: 758.0129
-        y: 466.49066
+        y: 464.9973
         width: 160
         height: 30
     - id: 8
@@ -2453,7 +2454,7 @@ MonoBehaviour:
         type: 0
         typeString: CustomFieldType_Text
       - title: Dialogue Text
-        value: But at least I'm alive. Maybe there's a reason for all of this...
+        value: Hmm...
         type: 0
         typeString: CustomFieldType_Text
       - title: Sequence
@@ -2486,8 +2487,8 @@ MonoBehaviour:
         width: 160
         height: 30
     entryGroups: []
-    canvasScrollPosition: {x: 0, y: 0}
-    canvasZoom: 0.4126526
+    canvasScrollPosition: {x: 135.04613, y: 214.27553}
+    canvasZoom: 0.6696519
   - id: 11
     fields:
     - title: Title
@@ -3689,8 +3690,8 @@ MonoBehaviour:
         type: 0
         typeString: CustomFieldType_Text
       - title: Dialogue Text
-        value: Our town is a humble place and we don't have much. But please feel
-          free to browse our wares.
+        value: Welcome stranger. We don't have much, but please feel free to browse
+          our wares.
         type: 0
         typeString: CustomFieldType_Text
       - title: Sequence

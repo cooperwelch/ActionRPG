@@ -1054,7 +1054,7 @@ MonoBehaviour:
   - image: {fileID: 21300000, guid: 62f709e2d28f146729f340e437e757bc, type: 3}
     animationClipName: Intro Illustration 01
     storyText:
-    - I am Titus Valerian, centurion and commander of the 12th legion.
+    - I am Titus Valerian, centurion and first spear of the 12th legion.
     illustrationFadeIn: 1
     isParallaxAnimation: 0
   - image: {fileID: 21300000, guid: b17805e8eee694f1b9398ea21aa97c49, type: 3}
@@ -1067,7 +1067,8 @@ MonoBehaviour:
   - image: {fileID: 0}
     animationClipName: Intro Illustration 03
     storyText:
-    - After many battles, my legion suffered a terrible defeat. I am all that remains.
+    - After many battles, my legion suffered a terrible defeat. We are fractured
+      and broken.
     - Now, I return home to my wife and child with what little I have left. I care
       only to see them again.
     illustrationFadeIn: 1

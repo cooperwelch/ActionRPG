@@ -8,7 +8,7 @@ using UnityEngine;
 // Hitting the player mid-flight splashes it (no lingering burn).
 //
 // Expected prefab layout:
-//   AcidProjectile (this, Animator, kinematic Rigidbody2D, ball + burn trigger colliders)
+//   AcidProjectile (this, Animator, kinematic Rigidbody2D, ball + burn trigger colliders, flight trail ParticleSystem)
 //     Visual (SpriteRenderer) - animation clips key the sprite on this child
 // The root's position is the point that touches the deck.
 [RequireComponent(typeof(Rigidbody2D))]
@@ -21,6 +21,7 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
     [SerializeField] private Transform visual;
     [SerializeField] private Collider2D ballHitbox;
     [SerializeField] private Collider2D burnHitbox;
+    [SerializeField] private ParticleSystem trailParticles;
 
     [Header("Damage")]
     [SerializeField] private int ballDamage = 1;
@@ -49,6 +50,7 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
     private void Awake()
     {
         if (animator == null) animator = GetComponent<Animator>();
+        if (trailParticles == null) trailParticles = GetComponent<ParticleSystem>();
     }
 
     /// <summary>
@@ -142,6 +144,7 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
                 SetVisualOffset(ballVisualOffsetY);
                 SetHitboxes(ball: true, burn: false);
                 animator.Play("Ball", 0, 0f);
+                PlayTrail();
                 break;
 
             case Phase.Bursting:
@@ -149,6 +152,7 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
                 SetHitboxes(ball: false, burn: true);
                 animator.Play("Burst", 0, 0f);
                 phaseTimer = burstDuration;
+                StopTrail();
                 break;
 
             case Phase.Burning:
@@ -160,6 +164,7 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
                 SetHitboxes(ball: false, burn: false);
                 animator.Play("BurnOut", 0, 0f);
                 phaseTimer = burnOutDuration;
+                StopTrail();
                 break;
 
             case Phase.Splashing:
@@ -167,6 +172,7 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
                 SetHitboxes(ball: false, burn: false);
                 animator.Play("Burst", 0, 0f);
                 phaseTimer = burstDuration;
+                StopTrail();
                 break;
         }
     }
@@ -180,6 +186,19 @@ public class SeaSerpentAcidProjectile : MonoBehaviour
     {
         if (ballHitbox != null) ballHitbox.enabled = ball;
         if (burnHitbox != null) burnHitbox.enabled = burn;
+    }
+
+    private void PlayTrail()
+    {
+        if (trailParticles == null) return;
+        trailParticles.Play(true);
+    }
+
+    // Stop spawning new trail particles, but let already-emitted ones finish fading.
+    private void StopTrail()
+    {
+        if (trailParticles == null) return;
+        trailParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
     }
 
     private void OnTriggerStay2D(Collider2D collision)
